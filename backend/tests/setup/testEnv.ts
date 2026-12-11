@@ -20,6 +20,8 @@ export function useTestDatabase(): string {
   }
 
   process.env.DATABASE_URL = testUrl;
+  // Fixed secret so tests never depend on the developer's .env value.
+  process.env.JWT_SECRET = 'test-jwt-secret';
   return testUrl;
 }
 
