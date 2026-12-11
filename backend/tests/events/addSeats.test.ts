@@ -50,4 +50,14 @@ describe('POST /api/events/:id/add-seats', () => {
     expect(response.body).toEqual({ message: 'Too many seats for one event' });
     expect(await seatsLeft()).toBe(10);
   });
+
+  it('returns 403 for a USER, and leaves the seats alone', async () => {
+    const userToken = await tokenFor('USER');
+
+    const response = await addSeats({ seats: 5 }, userToken);
+
+    expect(response.status).toBe(403);
+    expect(response.body).toEqual({ message: 'Admin access required' });
+    expect(await seatsLeft()).toBe(10);
+  });
 });
