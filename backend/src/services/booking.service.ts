@@ -25,4 +25,9 @@ export const bookingService = {
     assertNotStarted(await eventService.get(eventId), now);
     throw new HttpError(409, 'Not enough seats available');
   },
+
+  async cancel(bookingId: string): Promise<Booking> {
+    const booking = await bookingRepository.findById(bookingId);
+    return bookingRepository.cancel(booking!);
+  },
 };

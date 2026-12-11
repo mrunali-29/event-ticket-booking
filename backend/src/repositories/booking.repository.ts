@@ -49,4 +49,20 @@ export const bookingRepository = {
       orderBy: { bookedAt: 'desc' },
     });
   },
+
+  findById(id: string): Promise<Booking | null> {
+    return prisma.booking.findUnique({ where: { id } });
+  },
+
+  /** Marks the booking CANCELLED and returns its tickets to the event, in one transaction. */
+  cancel(booking: Booking): Promise<Booking> {
+    return prisma.$transaction(async (tx) => {
+      const cancelled = await tx.booking.update({ where: { id: booking.id }, data: { status: 'CANCELLED' } });
+      await tx.event.update({
+        where: { id: booking.eventId },
+        data: { seatsAvailable: { increment: booking.tickets } },
+      });
+      return cancelled;
+    });
+  },
 };
