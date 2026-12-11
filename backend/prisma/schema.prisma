@@ -42,6 +42,8 @@ model Event {
   /// Price of one ticket in the smallest currency unit (paise/cents), never a float.
   ticketPrice    Int           @map("ticket_price")
   seatsAvailable Int           @map("seats_available")
+  /// Capacity: the starting seats plus any added later. Booking does not change it.
+  totalSeats     Int           @map("total_seats")
   createdAt      DateTime      @default(now()) @map("created_at")
   bookings       Booking[]
 

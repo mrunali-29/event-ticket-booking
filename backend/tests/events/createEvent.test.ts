@@ -26,6 +26,7 @@ describe('POST /api/events', () => {
       dateTime: input.dateTime,
       ticketPrice: 150000,
       seatsAvailable: 200,
+      totalSeats: 200,
       createdAt: expect.any(String),
     });
     expect(await prisma.event.count()).toBe(1);

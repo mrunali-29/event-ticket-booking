@@ -39,6 +39,7 @@ describe('GET /api/bookings/me', () => {
         dateTime: jazz.dateTime.toISOString(),
         ticketPrice: 50000,
         seatsAvailable: jazz.seatsAvailable,
+        totalSeats: jazz.totalSeats,
         createdAt: jazz.createdAt.toISOString(),
       },
     });

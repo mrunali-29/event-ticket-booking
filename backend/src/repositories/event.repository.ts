@@ -2,7 +2,8 @@ import { prisma } from '../lib/prisma';
 import type { Event, EventCategory } from '../generated/prisma/client';
 import { MAX_INT } from '../lib/limits';
 
-export type EventData = Omit<Event, 'id' | 'createdAt'>;
+/** What a new event needs; its totalSeats starts as the seats available. */
+export type EventData = Omit<Event, 'id' | 'createdAt' | 'totalSeats'>;
 /** What PUT may change: everything but the seats. */
 export type EventDetails = Omit<EventData, 'seatsAvailable'>;
 
@@ -19,7 +20,7 @@ export interface EventSearch {
 
 export const eventRepository = {
   create(data: EventData): Promise<Event> {
-    return prisma.event.create({ data });
+    return prisma.event.create({ data: { ...data, totalSeats: data.seatsAvailable } });
   },
 
   /** Events after `now` that match every given filter, soonest first. */
@@ -60,8 +61,9 @@ export const eventRepository = {
    */
   async addSeats(id: string, seats: number): Promise<boolean> {
     const { count } = await prisma.event.updateMany({
-      where: { id, seatsAvailable: { lte: MAX_INT - seats } },
-      data: { seatsAvailable: { increment: seats } },
+      // totalSeats is never below seatsAvailable, so bounding it bounds both.
+      where: { id, totalSeats: { lte: MAX_INT - seats } },
+      data: { seatsAvailable: { increment: seats }, totalSeats: { increment: seats } },
     });
     return count === 1;
   },

@@ -52,6 +52,7 @@ export function insertEvent(overrides: Partial<Omit<Event, 'id' | 'createdAt'>> 
       ticketPrice: 150000,
       seatsAvailable: 200,
       ...overrides,
+      totalSeats: overrides.totalSeats ?? overrides.seatsAvailable ?? 200,
     },
   });
 }
