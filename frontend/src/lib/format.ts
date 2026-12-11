@@ -17,3 +17,9 @@ export function formatDateTime(iso: string): string {
 }
 
 export const categoryLabel = (category: Category) => category[0] + category.slice(1).toLowerCase();
+
+/** An ISO date as the local "YYYY-MM-DDTHH:mm" that <input type="datetime-local"> takes. */
+export function toDateTimeInput(iso: string): string {
+  const date = new Date(iso);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}

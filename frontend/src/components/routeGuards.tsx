@@ -24,3 +24,9 @@ export function PublicOnlyRoute() {
   if (token) return <Navigate to={location.state?.from ?? '/'} replace />;
   return <Outlet />;
 }
+
+/** Admin pages. Hiding them is a courtesy; the API is what refuses a USER (403). */
+export function AdminRoute() {
+  const { user } = useAuth();
+  return user?.role === 'ADMIN' ? <Outlet /> : <Navigate to="/" replace />;
+}

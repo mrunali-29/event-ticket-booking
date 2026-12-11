@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
-import { ProtectedRoute, PublicOnlyRoute } from './components/routeGuards';
+import { AdminRoute, ProtectedRoute, PublicOnlyRoute } from './components/routeGuards';
+import { AdminPage } from './pages/AdminPage';
 import { BookingsPage } from './pages/BookingsPage';
 import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
@@ -17,6 +18,9 @@ export function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<EventsPage />} />
           <Route path="/bookings" element={<BookingsPage />} />
+          <Route element={<AdminRoute />}>
+            <Route path="/admin" element={<AdminPage />} />
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Route>
