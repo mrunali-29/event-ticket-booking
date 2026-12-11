@@ -93,7 +93,7 @@ describe('search and filters', () => {
     fakeApi(routes);
     const { user } = open();
 
-    await user.type(screen.getByLabelText('Min price (₹)'), '500');
+    await user.type(await screen.findByLabelText('Min price (₹)'), '500');
     await user.type(screen.getByLabelText('Max price (₹)'), '100');
 
     expect(await screen.findByText('Min price cannot be more than max price')).toBeInTheDocument();

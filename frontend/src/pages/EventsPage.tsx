@@ -1,3 +1,44 @@
+import { useState } from 'react';
+import { useEvents } from '../api/events';
+import { EventCard } from '../components/EventCard';
+import { EventFilters } from '../components/EventFilters';
+import { EmptyState, ErrorState, Spinner } from '../components/states';
+import { NO_FILTERS, filterError, toSearchQuery } from '../lib/eventFilters';
+import { useDebounced } from '../lib/useDebounced';
+
 export function EventsPage() {
-  return <h1 className="text-2xl font-bold">Upcoming events</h1>;
+  const [filters, setFilters] = useState(NO_FILTERS);
+  // While the filters make no sense, keep showing unfiltered results.
+  const search = useDebounced(filterError(filters) ? '' : toSearchQuery(filters));
+  const events = useEvents(search);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Upcoming events</h1>
+        <p className="text-sm text-slate-500">Find something to look forward to.</p>
+      </div>
+      <EventFilters filters={filters} onChange={setFilters} />
+
+      {events.isPending ? (
+        <Spinner label="Loading events…" />
+      ) : events.isError ? (
+        <ErrorState message={events.error.message} onRetry={() => void events.refetch()} />
+      ) : events.data.length > 0 ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {events.data.map((event) => (
+            <EventCard key={event.id} event={event} />
+          ))}
+        </div>
+      ) : search ? (
+        <EmptyState title="No events match your filters">
+          <button type="button" className="btn-secondary" onClick={() => setFilters(NO_FILTERS)}>
+            Clear filters
+          </button>
+        </EmptyState>
+      ) : (
+        <EmptyState title="No upcoming events">Check back soon.</EmptyState>
+      )}
+    </div>
+  );
 }
