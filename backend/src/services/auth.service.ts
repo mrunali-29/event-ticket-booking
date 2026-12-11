@@ -44,4 +44,11 @@ export const authService = {
 
     return { token: signToken(user) };
   },
+
+  async getCurrentUser(userId: string): Promise<PublicUser> {
+    const user = await userRepository.findById(userId);
+    // A valid token for a user that no longer exists is still unauthenticated.
+    if (!user) throw new HttpError(401, 'Invalid or expired token');
+    return toPublicUser(user);
+  },
 };
