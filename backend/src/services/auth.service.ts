@@ -1,10 +1,8 @@
-import bcrypt from 'bcryptjs';
 import { HttpError } from '../errors';
 import type { User } from '../generated/prisma/client';
 import { signToken } from '../lib/jwt';
+import { hashPassword, verifyPassword } from '../lib/password';
 import { userRepository } from '../repositories/user.repository';
-
-const BCRYPT_ROUNDS = 10;
 
 export type PublicUser = Omit<User, 'passwordHash'>;
 
@@ -14,9 +12,10 @@ export interface RegisterInput {
   password: string;
 }
 
+/** Raw from the request body: login checks the types itself and answers 401, not 400. */
 export interface LoginInput {
-  email: string;
-  password: string;
+  email: unknown;
+  password: unknown;
 }
 
 /** Never expose the password hash outside the service layer. */
@@ -30,7 +29,7 @@ export const authService = {
       throw new HttpError(409, 'Email is already registered');
     }
 
-    const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    const passwordHash = await hashPassword(password);
     const user = await userRepository.create({ name, email, passwordHash });
     return toPublicUser(user);
   },
@@ -40,7 +39,7 @@ export const authService = {
     if (typeof email !== 'string' || typeof password !== 'string') throw invalid;
 
     const user = await userRepository.findByEmail(email);
-    if (!user || !(await bcrypt.compare(password, user.passwordHash))) throw invalid;
+    if (!user || !(await verifyPassword(password, user.passwordHash))) throw invalid;
 
     return { token: signToken(user) };
   },

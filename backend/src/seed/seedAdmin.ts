@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs';
+import { hashPassword } from '../lib/password';
 import { prisma } from '../lib/prisma';
 
 export interface AdminInput {
@@ -30,6 +30,6 @@ export async function seedAdmin({ name, email, password }: AdminInput): Promise<
   await prisma.user.upsert({
     where: { email },
     update: { role: 'ADMIN' },
-    create: { name, email, role: 'ADMIN', passwordHash: await bcrypt.hash(password, 10) },
+    create: { name, email, role: 'ADMIN', passwordHash: await hashPassword(password) },
   });
 }
