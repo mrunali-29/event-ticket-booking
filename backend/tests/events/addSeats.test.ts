@@ -60,4 +60,11 @@ describe('POST /api/events/:id/add-seats', () => {
     expect(response.body).toEqual({ message: 'Admin access required' });
     expect(await seatsLeft()).toBe(10);
   });
+
+  it('returns 404 for an unknown event', async () => {
+    const response = await addSeats({ seats: 5 }, adminToken, '6f1c1a52-0000-4000-8000-000000000000');
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ message: 'Event not found' });
+  });
 });
