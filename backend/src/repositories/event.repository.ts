@@ -8,6 +8,11 @@ export const eventRepository = {
     return prisma.event.create({ data });
   },
 
+  /** Events after `now`, soonest first. */
+  findUpcoming(now: Date): Promise<Event[]> {
+    return prisma.event.findMany({ where: { dateTime: { gt: now } }, orderBy: { dateTime: 'asc' } });
+  },
+
   findById(id: string): Promise<Event | null> {
     return prisma.event.findUnique({ where: { id } });
   },

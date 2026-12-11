@@ -20,6 +20,10 @@ async function assertCodeAvailable(eventCode: string, exceptId?: string): Promis
 }
 
 export const eventService = {
+  listUpcoming(): Promise<Event[]> {
+    return eventRepository.findUpcoming(new Date());
+  },
+
   async create(input: EventData): Promise<Event> {
     await assertCodeAvailable(input.eventCode);
     return eventRepository.create(input);
