@@ -54,7 +54,7 @@ export function EventFormDialog({ event, onClose }: { event?: Event; onClose: ()
   }
 
   return (
-    <Modal title={event ? 'Edit event' : 'Add event'} onClose={onClose}>
+    <Modal variant="side" title={event ? 'Edit event' : 'Add event'} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         <FormError message={save.error?.message} />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -74,7 +74,7 @@ export function EventFormDialog({ event, onClose }: { event?: Event; onClose: ()
           <Field label="Ticket price (₹)" type="number" min="0" step="0.01" inputMode="decimal" {...bind('price')} />
           {!event && <Field label="Seats" type="number" min="0" step="1" inputMode="numeric" {...bind('seats')} />}
         </div>
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 border-t border-line pt-4">
           <button type="button" className="btn-secondary" onClick={onClose}>
             Close
           </button>

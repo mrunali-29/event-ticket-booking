@@ -7,7 +7,7 @@ const asAdmin = { 'GET /api/auth/me': { body: ADMIN }, 'GET /api/events': { body
 const asUser = { 'GET /api/auth/me': { body: USER }, 'GET /api/events': { body: [anEvent()] } };
 
 const openAdmin = () => renderApp('/admin', { token: 'abc' });
-const row = () => screen.findByRole('article', { name: 'Arijit Live' });
+const row = () => screen.findByRole('row', { name: /Arijit Live/ });
 
 describe('admin access', () => {
   it('shows an admin the Manage events link', async () => {
@@ -21,7 +21,7 @@ describe('admin access', () => {
     fakeApi(asUser);
     renderApp('/', { token: 'abc' });
 
-    await row();
+    await screen.findByRole('article', { name: 'Arijit Live' });
     expect(screen.queryByRole('link', { name: 'Manage events' })).not.toBeInTheDocument();
   });
 
@@ -31,6 +31,34 @@ describe('admin access', () => {
 
     expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Add event|Delete|Edit|Add seats/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('events table', () => {
+  it('lists events in a table with their details', async () => {
+    fakeApi(asAdmin);
+    openAdmin();
+
+    const event = await row();
+    for (const name of ['Event', 'Date', 'Price', 'Seats left', 'Actions']) {
+      expect(screen.getByRole('columnheader', { name })).toBeInTheDocument();
+    }
+    expect(event).toHaveTextContent('CON-1');
+    expect(event).toHaveTextContent('₹1,500');
+    expect(event).toHaveTextContent('42 / 100');
+  });
+
+  it.each([
+    ['Add event', 'Add event'],
+    ['Edit', 'Edit event'],
+  ])('opens "%s" as a slide-over form', async (button, title) => {
+    fakeApi(asAdmin);
+    const { user } = openAdmin();
+    await row();
+
+    await user.click(screen.getByRole('button', { name: button }));
+
+    expect(screen.getByRole('dialog', { name: title })).toHaveAttribute('data-variant', 'side');
   });
 });
 
