@@ -44,4 +44,14 @@ describe('PUT /api/events/:id', () => {
     const stored = await prisma.event.findUniqueOrThrow({ where: { id: eventId } });
     expect(stored.name).toBe('Jazz Evening');
   });
+
+  it('succeeds when the event keeps its own eventCode', async () => {
+    const response = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', adminToken)
+      .send(eventInput({ eventCode: 'EVT-001', name: 'Rock Night (rescheduled)' }));
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ id: eventId, eventCode: 'EVT-001', name: 'Rock Night (rescheduled)' });
+  });
 });
