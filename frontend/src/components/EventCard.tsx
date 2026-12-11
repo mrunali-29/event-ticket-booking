@@ -6,6 +6,7 @@ import { formatDateTime, formatPrice } from '../lib/format';
 import { BookDialog } from './BookDialog';
 import { CategoryBadge } from './CategoryBadge';
 import { EventCover } from './EventCover';
+import { FeaturingRow } from './FeaturingRow';
 import { SeatsMeter } from './SeatsMeter';
 import { StartsSoon } from './StartsSoon';
 
@@ -80,6 +81,7 @@ export function EventCard({ event }: { event: Event }) {
             <time dateTime={event.dateTime}>{formatDateTime(event.dateTime)}</time>
           </p>
         </div>
+        <FeaturingRow event={event} />
         <div className="mt-auto">
           <SeatsMeter event={event} />
         </div>

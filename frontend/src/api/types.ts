@@ -8,6 +8,15 @@ export interface User {
 export const CATEGORIES = ['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
+export interface Guest {
+  id: string;
+  name: string;
+  /** "Headliner", "Keynote speaker", "Team captain"... */
+  role: string;
+  /** Place in the lineup, from 0. */
+  order: number;
+}
+
 export interface Event {
   id: string;
   eventCode: string;
@@ -21,6 +30,8 @@ export interface Event {
   seatsAvailable: number;
   /** Capacity, including seats already booked. */
   totalSeats: number;
+  /** The lineup, in order. */
+  guests: Guest[];
 }
 
 export interface Booking {
@@ -30,5 +41,6 @@ export interface Booking {
   totalPrice: number;
   status: 'CONFIRMED' | 'CANCELLED';
   bookedAt: string;
-  event: Event;
+  /** Bookings come without the lineup. */
+  event: Omit<Event, 'guests'>;
 }
