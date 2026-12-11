@@ -79,4 +79,20 @@ describe('POST /api/events/:id/book', () => {
     expect(await seatsLeft()).toBe(10);
     expect(await prisma.booking.count()).toBe(0);
   });
+
+  it('returns 409 when asking for more tickets than seats left, and leaves the seats alone', async () => {
+    const response = await book({ tickets: 11 });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ message: 'Not enough seats available' });
+    expect(await seatsLeft()).toBe(10);
+    expect(await prisma.booking.count()).toBe(0);
+  });
+
+  it('allows booking exactly the seats that are left', async () => {
+    const response = await book({ tickets: 10 });
+
+    expect(response.status).toBe(201);
+    expect(await seatsLeft()).toBe(0);
+  });
 });
