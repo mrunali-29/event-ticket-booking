@@ -1,20 +1,6 @@
 import { Router } from 'express';
-import { prisma } from '../lib/prisma';
+import { register } from '../controllers/auth.controller';
 
 export const authRouter = Router();
 
-authRouter.post('/register', async (req, res) => {
-  const { name, email, password } = req.body;
-
-  const user = await prisma.user.create({
-    data: { name, email, passwordHash: password },
-  });
-
-  res.status(201).json({
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    createdAt: user.createdAt,
-  });
-});
+authRouter.post('/register', register);
