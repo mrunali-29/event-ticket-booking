@@ -28,3 +28,8 @@ export function seatsLabel(seats: number): string {
   if (seats === 0) return 'No seats left';
   return `${seats} ${seats === 1 ? 'seat' : 'seats'} left`;
 }
+
+export const ticketCount = (tickets: number) => `${tickets} ${tickets === 1 ? 'ticket' : 'tickets'}`;
+
+/** The short form of a booking's id that people can read out. */
+export const bookingCode = (id: string) => `#${id.replace(/-/g, '').slice(0, 8).toUpperCase()}`;

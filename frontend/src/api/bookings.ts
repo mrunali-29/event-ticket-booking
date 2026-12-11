@@ -1,18 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../components/Toast';
+import { ticketCount } from '../lib/format';
 import { api } from './client';
 import type { Booking, Event } from './types';
 
-export function useBookTickets(event: Event, onSuccess: () => void) {
+/** What the API returns for a new booking. */
+type NewBooking = Pick<Booking, 'id' | 'tickets' | 'totalPrice'>;
+
+export function useBookTickets(event: Event) {
   const queryClient = useQueryClient();
   const toast = useToast();
 
   return useMutation({
-    mutationFn: (tickets: number) => api(`/api/events/${event.id}/book`, { method: 'POST', body: { tickets } }),
-    onSuccess: (_booking, tickets) => {
-      toast('success', `Booked ${tickets} ${tickets === 1 ? 'ticket' : 'tickets'} for ${event.name}`);
-      onSuccess();
-    },
+    mutationFn: (tickets: number) =>
+      api<NewBooking>(`/api/events/${event.id}/book`, { method: 'POST', body: { tickets } }),
+    onSuccess: (_booking, tickets) => toast('success', `Booked ${ticketCount(tickets)} for ${event.name}`),
     onError: (error) => toast('error', error.message),
     // Success or not, the seat count may have changed.
     onSettled: () => {
