@@ -80,4 +80,14 @@ describe('POST /api/bookings/:id/cancel', () => {
     expect((await prisma.booking.findUniqueOrThrow({ where: { id: bookingId } })).status).toBe('CONFIRMED');
     expect(await seatsLeft()).toBe(7);
   });
+
+  it.each([
+    ['an id that does not exist', '6f1c1a52-0000-4000-8000-000000000000'],
+    ['an id that is not a uuid', 'not-a-real-id'],
+  ])('returns 404 for %s', async (_case, id) => {
+    const response = await cancel(ownerToken, id);
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ message: 'Booking not found' });
+  });
 });
