@@ -38,6 +38,16 @@ describe('My Bookings', () => {
     expect(await row('Tech Summit')).toHaveTextContent('Cancelled');
   });
 
+  it('shows a short booking ID on each ticket', async () => {
+    fakeApi({
+      ...me,
+      'GET /api/bookings/me': { body: [aBooking('3f9a1c2e-7b4d-4c11-9a52-000000000000', 'Arijit Live')] },
+    });
+    open();
+
+    expect(await row('Arijit Live')).toHaveTextContent('Booking ID#3F9A1C2E');
+  });
+
   it('offers Cancel on a confirmed booking for an upcoming event', async () => {
     fakeApi({ ...me, 'GET /api/bookings/me': { body: [aBooking('b1', 'Arijit Live')] } });
     open();
