@@ -31,6 +31,10 @@ export const bookingService = {
     if (booking!.userId !== userId) {
       throw new HttpError(403, 'You can only cancel your own bookings');
     }
+    const event = await eventService.get(booking!.eventId);
+    if (event.dateTime <= new Date()) {
+      throw new HttpError(400, 'Cannot cancel after the event has started');
+    }
     const cancelled = await bookingRepository.cancel(booking!);
     if (!cancelled) {
       throw new HttpError(409, 'This booking is already cancelled');
