@@ -35,8 +35,13 @@ export const authService = {
     return toPublicUser(user);
   },
 
-  async login({ email }: LoginInput): Promise<{ token: string }> {
+  async login({ email, password }: LoginInput): Promise<{ token: string }> {
+    const invalid = new HttpError(401, 'Invalid email or password');
+    if (typeof email !== 'string' || typeof password !== 'string') throw invalid;
+
     const user = await userRepository.findByEmail(email);
-    return { token: signToken(user!) };
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) throw invalid;
+
+    return { token: signToken(user) };
   },
 };
