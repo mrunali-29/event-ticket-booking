@@ -6,29 +6,33 @@ function duplicateCode(eventCode: string): HttpError {
   return new HttpError(409, `An event with code ${eventCode} already exists`);
 }
 
+/** The event with this id, or 404 if there is none. */
+async function findExisting(id: string): Promise<Event> {
+  const event = await eventRepository.findById(id);
+  if (!event) throw new HttpError(404, 'Event not found');
+  return event;
+}
+
+/** 409 if another event (not `exceptId`) already uses this code. */
+async function assertCodeAvailable(eventCode: string, exceptId?: string): Promise<void> {
+  const owner = await eventRepository.findByCode(eventCode);
+  if (owner && owner.id !== exceptId) throw duplicateCode(eventCode);
+}
+
 export const eventService = {
   async create(input: EventData): Promise<Event> {
-    if (await eventRepository.findByCode(input.eventCode)) {
-      throw duplicateCode(input.eventCode);
-    }
+    await assertCodeAvailable(input.eventCode);
     return eventRepository.create(input);
   },
 
   async update(id: string, input: EventData): Promise<Event> {
-    if (!(await eventRepository.findById(id))) {
-      throw new HttpError(404, 'Event not found');
-    }
-    const owner = await eventRepository.findByCode(input.eventCode);
-    if (owner && owner.id !== id) {
-      throw duplicateCode(input.eventCode);
-    }
+    await findExisting(id);
+    await assertCodeAvailable(input.eventCode, id);
     return eventRepository.update(id, input);
   },
 
   async delete(id: string): Promise<void> {
-    if (!(await eventRepository.findById(id))) {
-      throw new HttpError(404, 'Event not found');
-    }
+    await findExisting(id);
     await eventRepository.delete(id);
   },
 };
