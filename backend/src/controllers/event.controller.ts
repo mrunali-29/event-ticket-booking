@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { eventService } from '../services/event.service';
+import { parseCount } from '../validation/booking.validation';
 import { parseEventInput, parseEventSearch } from '../validation/event.validation';
 
 export async function listEvents(_req: Request, res: Response): Promise<void> {
@@ -27,5 +28,5 @@ export async function deleteEvent(req: Request<{ id: string }>, res: Response): 
 }
 
 export async function addSeats(req: Request<{ id: string }>, res: Response): Promise<void> {
-  res.status(200).json(await eventService.addSeats(req.params.id, req.body.seats));
+  res.status(200).json(await eventService.addSeats(req.params.id, parseCount(req.body, 'seats')));
 }

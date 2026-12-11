@@ -43,8 +43,12 @@ export const eventService = {
     return eventRepository.update(id, input);
   },
 
-  addSeats(id: string, seats: number): Promise<Event> {
-    return eventRepository.addSeats(id, seats);
+  async addSeats(id: string, seats: number): Promise<Event> {
+    if (!(await eventRepository.addSeats(id, seats))) {
+      await findExisting(id); // 404 if it does not exist,
+      throw new HttpError(400, 'Too many seats for one event'); // otherwise the total was too big.
+    }
+    return findExisting(id);
   },
 
   async delete(id: string): Promise<void> {

@@ -1,5 +1,6 @@
 import { prisma } from '../lib/prisma';
 import type { Event, EventCategory } from '../generated/prisma/client';
+import { MAX_INT } from '../lib/limits';
 
 export type EventData = Omit<Event, 'id' | 'createdAt'>;
 
@@ -50,9 +51,17 @@ export const eventRepository = {
     return prisma.event.update({ where: { id }, data });
   },
 
-  /** Adds seats with an atomic increment, so concurrent bookings are never overwritten. */
-  addSeats(id: string, seats: number): Promise<Event> {
-    return prisma.event.update({ where: { id }, data: { seatsAvailable: { increment: seats } } });
+  /**
+   * Adds seats with an atomic increment, so concurrent bookings are never
+   * overwritten. Returns false (changing nothing) if the event is missing or the
+   * total would pass the INTEGER limit.
+   */
+  async addSeats(id: string, seats: number): Promise<boolean> {
+    const { count } = await prisma.event.updateMany({
+      where: { id, seatsAvailable: { lte: MAX_INT - seats } },
+      data: { seatsAvailable: { increment: seats } },
+    });
+    return count === 1;
   },
 
   delete(id: string): Promise<Event> {
