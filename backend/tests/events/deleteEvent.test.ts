@@ -21,6 +21,17 @@ describe('DELETE /api/events/:id', () => {
     expect(await prisma.event.count()).toBe(0);
   });
 
+  it.each([
+    ['an id that does not exist', '6f1c1a52-0000-4000-8000-000000000000'],
+    ['an id that is not a uuid', 'not-a-real-id'],
+  ])('returns 404 for %s', async (_case, id) => {
+    const response = await request(app).delete(`/api/events/${id}`).set('Authorization', adminToken);
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ message: 'Event not found' });
+    expect(await prisma.event.count()).toBe(1);
+  });
+
   // The 409 case (an event with bookings can't be deleted) is written in
   // Step 9, when bookings exist.
 });
