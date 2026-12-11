@@ -1,10 +1,23 @@
 import { HttpError } from '../errors';
 import type { Event } from '../generated/prisma/client';
-import { FOREIGN_KEY_VIOLATION, isPrismaError } from '../lib/prismaErrors';
+import { FOREIGN_KEY_VIOLATION, UNIQUE_VIOLATION, isPrismaError } from '../lib/prismaErrors';
 import { EventData, EventSearch, eventRepository } from '../repositories/event.repository';
 
 function duplicateCode(eventCode: string): HttpError {
   return new HttpError(409, `An event with code ${eventCode} already exists`);
+}
+
+/**
+ * Runs a write that stores `eventCode`. The unique index is the real guard: if
+ * another request took the code after our pre-check, answer 409, not 500.
+ */
+async function writingCode<T>(eventCode: string, write: () => Promise<T>): Promise<T> {
+  try {
+    return await write();
+  } catch (error) {
+    if (isPrismaError(error, UNIQUE_VIOLATION)) throw duplicateCode(eventCode);
+    throw error;
+  }
 }
 
 /** The event with this id, or 404 if there is none. */
@@ -34,13 +47,13 @@ export const eventService = {
 
   async create(input: EventData): Promise<Event> {
     await assertCodeAvailable(input.eventCode);
-    return eventRepository.create(input);
+    return writingCode(input.eventCode, () => eventRepository.create(input));
   },
 
   async update(id: string, input: EventData): Promise<Event> {
     await findExisting(id);
     await assertCodeAvailable(input.eventCode, id);
-    return eventRepository.update(id, input);
+    return writingCode(input.eventCode, () => eventRepository.update(id, input));
   },
 
   async addSeats(id: string, seats: number): Promise<Event> {
