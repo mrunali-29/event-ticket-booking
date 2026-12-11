@@ -45,6 +45,37 @@ describe('PUT /api/events/:id', () => {
     expect(stored.name).toBe('Jazz Evening');
   });
 
+  it('never changes seatsAvailable, even when the body sends it', async () => {
+    const response = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', adminToken)
+      .send(eventInput({ name: 'Rock Night II', seatsAvailable: 999 }));
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ name: 'Rock Night II', seatsAvailable: 200 });
+    const stored = await prisma.event.findUniqueOrThrow({ where: { id: eventId } });
+    expect(stored.seatsAvailable).toBe(200);
+  });
+
+  it('does not need seatsAvailable in the body', async () => {
+    const { seatsAvailable: _omit, ...body } = eventInput({ name: 'Rock Night III' });
+
+    const response = await request(app).put(`/api/events/${eventId}`).set('Authorization', adminToken).send(body);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ name: 'Rock Night III', seatsAvailable: 200 });
+  });
+
+  it('keeps seats taken by bookings when an admin edits the event', async () => {
+    const userToken = await tokenFor('USER');
+    await request(app).post(`/api/events/${eventId}/book`).set('Authorization', userToken).send({ tickets: 5 }).expect(201);
+
+    await request(app).put(`/api/events/${eventId}`).set('Authorization', adminToken).send(eventInput({ venue: 'New Hall' })).expect(200);
+
+    const stored = await prisma.event.findUniqueOrThrow({ where: { id: eventId } });
+    expect(stored).toMatchObject({ venue: 'New Hall', seatsAvailable: 195 });
+  });
+
   it('succeeds when the event keeps its own eventCode', async () => {
     const response = await request(app)
       .put(`/api/events/${eventId}`)
