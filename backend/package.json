@@ -11,7 +11,8 @@
     "test": "jest --runInBand",
     "db:migrate": "prisma migrate dev",
     "prisma:generate": "prisma generate",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:seed": "prisma db seed"
   },
   "license": "ISC",
   "type": "commonjs",
