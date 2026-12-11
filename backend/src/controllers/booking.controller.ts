@@ -13,5 +13,5 @@ export async function myBookings(_req: Request, res: Response): Promise<void> {
 }
 
 export async function cancelBooking(req: Request<{ id: string }>, res: Response): Promise<void> {
-  res.status(200).json(await bookingService.cancel(req.params.id));
+  res.status(200).json(await bookingService.cancel(currentAuth(res).userId, req.params.id));
 }

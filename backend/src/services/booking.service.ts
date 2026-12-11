@@ -26,8 +26,11 @@ export const bookingService = {
     throw new HttpError(409, 'Not enough seats available');
   },
 
-  async cancel(bookingId: string): Promise<Booking> {
+  async cancel(userId: string, bookingId: string): Promise<Booking> {
     const booking = await bookingRepository.findById(bookingId);
+    if (booking!.userId !== userId) {
+      throw new HttpError(403, 'You can only cancel your own bookings');
+    }
     return bookingRepository.cancel(booking!);
   },
 };
