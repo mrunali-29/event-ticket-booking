@@ -29,4 +29,17 @@ describe('POST /api/events', () => {
     });
     expect(await prisma.event.count()).toBe(1);
   });
+
+  it('returns 409 with a clear message when the eventCode is already taken', async () => {
+    await request(app).post('/api/events').set('Authorization', adminToken).send(eventInput());
+
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', adminToken)
+      .send(eventInput({ name: 'Another Show' }));
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ message: 'An event with code EVT-001 already exists' });
+    expect(await prisma.event.count()).toBe(1);
+  });
 });
