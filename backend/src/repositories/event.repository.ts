@@ -7,4 +7,8 @@ export const eventRepository = {
   create(data: EventData): Promise<Event> {
     return prisma.event.create({ data });
   },
+
+  findByCode(eventCode: string): Promise<Event | null> {
+    return prisma.event.findUnique({ where: { eventCode } });
+  },
 };
