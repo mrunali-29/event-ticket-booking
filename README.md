@@ -28,14 +28,14 @@ _To be completed._
 - **`seatsAvailable` is a non-negative integer**; 0 is allowed (sold out).
 - **`dateTime` must be an ISO 8601 string** (`2027-01-31` or `2027-01-31T19:30:00Z`) and is stored in UTC. Loose strings such as "next friday" are rejected, not guessed at. Creating an event in the past is not blocked; it simply never appears in listings.
 - **`eventCode` is unique and case-sensitive**; text fields are trimmed before saving. A duplicate code gives 409 "An event with code X already exists".
-- **Updates use `PUT` with the full event**, validated exactly like create. An event may keep its own code; taking another event's code gives 409.
+- **Updates use `PUT` with all the event's details except seats**, validated like create. An event may keep its own code; taking another event's code gives 409.
 - **An unknown id gives 404 "Event not found"**, including ids that are not UUIDs.
 - **Deleting an event returns 204. Deleting an event that has bookings is blocked with 409** rather than deleting the bookings with it, so no user loses a booking silently. This counts cancelled bookings too: they are the booking history, so an event with any booking stays. The bookings foreign key is `ON DELETE RESTRICT`, so the database itself refuses the delete and the API turns that into 409; there is no separate "has bookings?" query that a new booking could slip past.
 - **"Upcoming" means `dateTime` is after the current moment.** `GET /api/events` and `/api/events/search` return only upcoming events, soonest first.
 - **Search filters are all optional and combine with AND.** `name` and `venue` match partially, ignoring case. `category` ignores case. `from`/`to` and `minPrice`/`maxPrice` are inclusive; a date-only `to` (`2027-01-31`) covers the whole day. A range with min above max, or a malformed value, gives 400.
 - Validation stops at the first bad field and returns `{ "message": "..." }` naming it, like the auth routes.
 - **The unique index is what guarantees one event per code.** The service checks for the code first (the usual case), and if two requests race past that check, the database's unique-constraint error (Prisma `P2002`) is turned into the same 409.
-- **`PUT` replaces `seatsAvailable` as well.** To add seats without overwriting seats that bookings just took, use `POST /api/events/:id/add-seats`.
+- **`PUT` never changes `seatsAvailable`.** Seats change only through booking, cancelling and add-seats, each an atomic update, so an admin editing an event can't undo seats that bookings just took. A `seatsAvailable` in a PUT body is ignored and not required (ignored rather than rejected, so a form can send the whole event back). To add seats, use `POST /api/events/:id/add-seats`; seats are set directly only when the event is created.
 - **The database also refuses negative seats or prices** (CHECK constraints), as a backstop behind the application's checks.
 
 ### Bookings
