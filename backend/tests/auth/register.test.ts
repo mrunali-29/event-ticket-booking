@@ -32,4 +32,16 @@ describe('POST /api/auth/register', () => {
     expect(stored.passwordHash).not.toContain(validUser.password);
     expect(stored.passwordHash).toMatch(/^\$2[aby]\$\d{2}\$.{53}$/);
   });
+
+  it('returns 409 when the email is already registered', async () => {
+    await request(app).post('/api/auth/register').send(validUser);
+
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ ...validUser, name: 'Someone Else' });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ message: 'Email is already registered' });
+    expect(await prisma.user.count()).toBe(1);
+  });
 });
