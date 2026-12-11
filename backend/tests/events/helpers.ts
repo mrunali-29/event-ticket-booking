@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import type { Event } from '../../src/generated/prisma/client';
 import request from 'supertest';
 import { app } from '../../src/app';
 import { prisma } from '../../src/lib/prisma';
@@ -30,4 +31,20 @@ export function eventInput(overrides: Record<string, unknown> = {}): Record<stri
     seatsAvailable: 200,
     ...overrides,
   };
+}
+
+/** Inserts an event straight into the database (bypassing the API, e.g. for past events). */
+export function insertEvent(overrides: Partial<Omit<Event, 'id' | 'createdAt'>> = {}): Promise<Event> {
+  return prisma.event.create({
+    data: {
+      eventCode: 'EVT-001',
+      name: 'Rock Night',
+      venue: 'Pune Arena',
+      category: 'CONCERT',
+      dateTime: new Date(daysFromNow(30)),
+      ticketPrice: 150000,
+      seatsAvailable: 200,
+      ...overrides,
+    },
+  });
 }
