@@ -27,4 +27,27 @@ describe('POST /api/events/:id/add-seats', () => {
     expect(response.body).toMatchObject({ id: eventId, seatsAvailable: 15 });
     expect(await seatsLeft()).toBe(15);
   });
+
+  it.each([
+    ['0', 0],
+    ['-3', -3],
+    ['1.5', 1.5],
+    ['the string "5"', '5'],
+    ['null', null],
+    ['missing', undefined],
+  ])('returns 400 when seats is %s, and leaves the seats alone', async (_case, seats) => {
+    const response = await addSeats({ seats });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ message: 'seats must be a whole number of at least 1' });
+    expect(await seatsLeft()).toBe(10);
+  });
+
+  it('returns 400 when the new total would not fit the seats column', async () => {
+    const response = await addSeats({ seats: 2_147_483_640 });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ message: 'Too many seats for one event' });
+    expect(await seatsLeft()).toBe(10);
+  });
 });
