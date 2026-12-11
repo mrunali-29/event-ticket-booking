@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { app } from '../../src/app';
 import { prisma } from '../../src/lib/prisma';
-import { insertEvent, loginAs } from '../helpers';
+import { eventInput, insertEvent, loginAs, tokenFor } from '../helpers';
 
 describe('POST /api/events/:id/book', () => {
   let userToken: string;
@@ -46,5 +46,21 @@ describe('POST /api/events/:id/book', () => {
     const stored = await prisma.booking.findUniqueOrThrow({ where: { id: response.body.id } });
     expect(stored).toMatchObject({ userId, eventId, tickets: 2, totalPrice: 300000, status: 'CONFIRMED' });
     expect(stored.bookedAt.getTime()).toBeGreaterThanOrEqual(before - 1000);
+  });
+
+  it('keeps the total from booking time when the event price changes later', async () => {
+    const booked = await book({ tickets: 4 });
+    expect(booked.body.totalPrice).toBe(600000);
+
+    const adminToken = await tokenFor('ADMIN');
+    const event = await prisma.event.findUniqueOrThrow({ where: { id: eventId } });
+    await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', adminToken)
+      .send(eventInput({ eventCode: event.eventCode, dateTime: event.dateTime.toISOString(), ticketPrice: 999900 }))
+      .expect(200);
+
+    const stored = await prisma.booking.findUniqueOrThrow({ where: { id: booked.body.id } });
+    expect(stored.totalPrice).toBe(600000);
   });
 });
