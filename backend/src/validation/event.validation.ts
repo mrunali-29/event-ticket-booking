@@ -94,7 +94,7 @@ export function parseEventSearch(query: Record<string, unknown>): EventSearch {
     throw new HttpError(400, `category must be one of ${CATEGORIES.join(', ')}`);
   }
 
-  return {
+  const filters: EventSearch = {
     name: optionalText(query.name),
     venue: optionalText(query.venue),
     category,
@@ -103,4 +103,13 @@ export function parseEventSearch(query: Record<string, unknown>): EventSearch {
     minPrice: optionalPrice(query.minPrice, 'minPrice'),
     maxPrice: optionalPrice(query.maxPrice, 'maxPrice'),
   };
+
+  const { from, to, minPrice, maxPrice } = filters;
+  if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
+    throw new HttpError(400, 'minPrice cannot be greater than maxPrice');
+  }
+  if (from && to && from > to) {
+    throw new HttpError(400, 'from cannot be after to');
+  }
+  return filters;
 }
