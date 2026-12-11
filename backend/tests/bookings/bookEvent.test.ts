@@ -63,4 +63,20 @@ describe('POST /api/events/:id/book', () => {
     const stored = await prisma.booking.findUniqueOrThrow({ where: { id: booked.body.id } });
     expect(stored.totalPrice).toBe(600000);
   });
+
+  it.each([
+    ['0', 0],
+    ['-1', -1],
+    ['2.5', 2.5],
+    ['the string "2"', '2'],
+    ['null', null],
+    ['missing', undefined],
+  ])('returns 400 when tickets is %s and leaves the seats alone', async (_case, tickets) => {
+    const response = await book({ tickets });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ message: 'tickets must be a whole number of at least 1' });
+    expect(await seatsLeft()).toBe(10);
+    expect(await prisma.booking.count()).toBe(0);
+  });
 });
