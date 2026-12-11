@@ -28,6 +28,20 @@ describe('opening the details page', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Arijit Live' })).toBeInTheDocument();
   });
 
+  it.each([
+    ['', {}],
+    [' sold-out', { seatsAvailable: 0 }],
+  ])('covers the whole%s card with the link', async (_case, overrides) => {
+    serve(overrides);
+    renderApp('/', { token: 'abc' });
+
+    const card = await screen.findByRole('article', { name: 'Arijit Live' });
+    const link = within(card).getByTestId('card-link');
+    // Directly inside the card, so no filtered wrapper can shrink its reach.
+    expect(link.parentElement).toBe(card);
+    expect(link).toHaveAttribute('href', '/events/e1');
+  });
+
   it('does not happen when the card\'s Book button is clicked', async () => {
     serve();
     const { user } = renderApp('/', { token: 'abc' });

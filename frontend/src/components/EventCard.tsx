@@ -69,8 +69,7 @@ export function EventCard({ event }: { event: Event }) {
             )}
           </div>
           <h3 id={titleId} className="text-lg leading-snug font-semibold break-words">
-            {/* The ::after stretches the link over the whole card. */}
-            <Link to={`/events/${event.id}`} className="after:absolute after:inset-0 after:rounded-xl hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-link">
+            <Link to={`/events/${event.id}`} className="hover:underline focus-visible:outline-2 focus-visible:outline-link">
               {event.name}
             </Link>
           </h3>
@@ -106,6 +105,9 @@ export function EventCard({ event }: { event: Event }) {
           Book
         </button>
       </div>
+      {/* Makes the whole card clickable; the title is the link for keyboards and screen readers.
+          A direct child of the card, because the sold-out filters would otherwise trap it. */}
+      <Link to={`/events/${event.id}`} data-testid="card-link" aria-hidden="true" tabIndex={-1} className="absolute inset-0 rounded-xl" />
       {booking && <BookDialog event={event} onClose={() => setBooking(false)} />}
     </article>
   );
