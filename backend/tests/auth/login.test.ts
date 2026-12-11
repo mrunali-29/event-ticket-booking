@@ -31,4 +31,16 @@ describe('POST /api/auth/login', () => {
       exp: expect.any(Number),
     });
   });
+
+  // Same message for both cases, so the response never reveals which emails are registered.
+  it.each([
+    ['the password is wrong', { ...credentials, password: 'wrong-password' }],
+    ['the email is not registered', { ...credentials, email: 'nobody@example.com' }],
+    ['the body is empty', {}],
+  ])('returns 401 when %s', async (_case, body) => {
+    const response = await request(app).post('/api/auth/login').send(body);
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ message: 'Invalid email or password' });
+  });
 });
