@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { bookEvent } from '../controllers/booking.controller';
 import { createEvent, deleteEvent, listEvents, searchEvents, updateEvent } from '../controllers/event.controller';
 import { authenticate } from '../middleware/authenticate';
 import { requireRole } from '../middleware/requireRole';
@@ -15,3 +16,6 @@ eventRouter.get('/search', searchEvents);
 eventRouter.post('/', adminOnly, createEvent);
 eventRouter.put('/:id', adminOnly, updateEvent);
 eventRouter.delete('/:id', adminOnly, deleteEvent);
+
+// Any logged-in user (admins included) can book.
+eventRouter.post('/:id/book', bookEvent);
