@@ -1,7 +1,6 @@
 import { HttpError } from '../errors';
-import type { Event } from '../generated/prisma/client';
 import { FOREIGN_KEY_VIOLATION, UNIQUE_VIOLATION, isPrismaError } from '../lib/prismaErrors';
-import { EventData, EventDetails, EventSearch, eventRepository } from '../repositories/event.repository';
+import { EventData, EventDetails, EventSearch, EventWithGuests, eventRepository } from '../repositories/event.repository';
 
 function duplicateCode(eventCode: string): HttpError {
   return new HttpError(409, `An event with code ${eventCode} already exists`);
@@ -21,7 +20,7 @@ async function writingCode<T>(eventCode: string, write: () => Promise<T>): Promi
 }
 
 /** The event with this id, or 404 if there is none. */
-async function findExisting(id: string): Promise<Event> {
+async function findExisting(id: string): Promise<EventWithGuests> {
   const event = await eventRepository.findById(id);
   if (!event) throw new HttpError(404, 'Event not found');
   return event;
@@ -37,26 +36,26 @@ export const eventService = {
   /** The event with this id, or 404. */
   get: findExisting,
 
-  listUpcoming(): Promise<Event[]> {
+  listUpcoming(): Promise<EventWithGuests[]> {
     return eventRepository.search(new Date());
   },
 
-  search(filters: EventSearch): Promise<Event[]> {
+  search(filters: EventSearch): Promise<EventWithGuests[]> {
     return eventRepository.search(new Date(), filters);
   },
 
-  async create(input: EventData): Promise<Event> {
+  async create(input: EventData): Promise<EventWithGuests> {
     await assertCodeAvailable(input.eventCode);
     return writingCode(input.eventCode, () => eventRepository.create(input));
   },
 
-  async update(id: string, input: EventDetails): Promise<Event> {
+  async update(id: string, input: EventDetails): Promise<EventWithGuests> {
     await findExisting(id);
     await assertCodeAvailable(input.eventCode, id);
     return writingCode(input.eventCode, () => eventRepository.update(id, input));
   },
 
-  async addSeats(id: string, seats: number): Promise<Event> {
+  async addSeats(id: string, seats: number): Promise<EventWithGuests> {
     if (!(await eventRepository.addSeats(id, seats))) {
       await findExisting(id); // 404 if it does not exist,
       throw new HttpError(400, 'Too many seats for one event'); // otherwise the total was too big.

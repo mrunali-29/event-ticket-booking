@@ -1,6 +1,7 @@
 import { HttpError } from '../errors';
 import { EventCategory } from '../generated/prisma/enums';
 import type { EventData, EventDetails, EventSearch } from '../repositories/event.repository';
+import { parseGuests } from './guest.validation';
 
 const CATEGORIES = Object.values(EventCategory);
 // Date with optional time, e.g. 2027-01-31 or 2027-01-31T19:30:00.000Z. Rejects
@@ -38,7 +39,7 @@ export function parseIsoDate(value: unknown): Date | null {
  * A seatsAvailable in the body is ignored. Throws HttpError(400) on the first problem.
  */
 export function parseEventDetails(body: unknown): EventDetails {
-  const { eventCode, name, venue, category, dateTime, ticketPrice } = (body ?? {}) as Record<string, unknown>;
+  const { eventCode, name, venue, category, dateTime, ticketPrice, guests } = (body ?? {}) as Record<string, unknown>;
 
   const data = {
     eventCode: requiredText(eventCode, 'eventCode'),
@@ -59,6 +60,7 @@ export function parseEventDetails(body: unknown): EventDetails {
     category,
     dateTime: date,
     ticketPrice: nonNegativeInteger(ticketPrice, 'ticketPrice must be a non-negative integer (paise/cents)'),
+    guests: parseGuests(guests),
   };
 }
 

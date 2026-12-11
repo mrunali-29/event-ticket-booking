@@ -46,9 +46,24 @@ model Event {
   totalSeats     Int           @map("total_seats")
   createdAt      DateTime      @default(now()) @map("created_at")
   bookings       Booking[]
+  guests         Guest[]
 
   @@index([dateTime])
   @@map("events")
+}
+
+/// Someone appearing at an event: a headliner, speaker, actor, captain...
+model Guest {
+  id      String @id @default(uuid())
+  eventId String @map("event_id")
+  name    String
+  role    String
+  /// Place in the lineup, from 0. Mapped because ORDER is a reserved word in SQL.
+  order   Int    @map("position")
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, order])
+  @@map("guests")
 }
 
 enum BookingStatus {
