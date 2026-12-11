@@ -50,6 +50,11 @@ export const eventRepository = {
     return prisma.event.update({ where: { id }, data });
   },
 
+  /** Adds seats with an atomic increment, so concurrent bookings are never overwritten. */
+  addSeats(id: string, seats: number): Promise<Event> {
+    return prisma.event.update({ where: { id }, data: { seatsAvailable: { increment: seats } } });
+  },
+
   delete(id: string): Promise<Event> {
     return prisma.event.delete({ where: { id } });
   },

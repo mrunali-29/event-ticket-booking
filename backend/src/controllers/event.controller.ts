@@ -25,3 +25,7 @@ export async function deleteEvent(req: Request<{ id: string }>, res: Response): 
   await eventService.delete(req.params.id);
   res.status(204).end();
 }
+
+export async function addSeats(req: Request<{ id: string }>, res: Response): Promise<void> {
+  res.status(200).json(await eventService.addSeats(req.params.id, req.body.seats));
+}

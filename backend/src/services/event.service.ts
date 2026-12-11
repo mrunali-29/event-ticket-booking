@@ -43,6 +43,10 @@ export const eventService = {
     return eventRepository.update(id, input);
   },
 
+  addSeats(id: string, seats: number): Promise<Event> {
+    return eventRepository.addSeats(id, seats);
+  },
+
   async delete(id: string): Promise<void> {
     await findExisting(id);
     try {
