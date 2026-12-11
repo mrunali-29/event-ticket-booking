@@ -21,7 +21,7 @@ async function assertCodeAvailable(eventCode: string, exceptId?: string): Promis
 
 export const eventService = {
   listUpcoming(): Promise<Event[]> {
-    return eventRepository.findUpcoming(new Date());
+    return eventRepository.search(new Date());
   },
 
   search(filters: EventSearch): Promise<Event[]> {

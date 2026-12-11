@@ -19,13 +19,8 @@ export const eventRepository = {
     return prisma.event.create({ data });
   },
 
-  /** Events after `now`, soonest first. */
-  findUpcoming(now: Date): Promise<Event[]> {
-    return prisma.event.findMany({ where: { dateTime: { gt: now } }, orderBy: { dateTime: 'asc' } });
-  },
-
   /** Events after `now` that match every given filter, soonest first. */
-  search(now: Date, filters: EventSearch): Promise<Event[]> {
+  search(now: Date, filters: EventSearch = {}): Promise<Event[]> {
     const { name, venue, category, from, to, minPrice, maxPrice } = filters;
     return prisma.event.findMany({
       where: {
