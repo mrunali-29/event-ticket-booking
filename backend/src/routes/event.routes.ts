@@ -19,4 +19,4 @@ eventRouter.delete('/:id', adminOnly, deleteEvent);
 
 // Any logged-in user (admins included) can book.
 eventRouter.post('/:id/book', bookEvent);
-eventRouter.post('/:id/add-seats', addSeats);
+eventRouter.post('/:id/add-seats', adminOnly, addSeats);
