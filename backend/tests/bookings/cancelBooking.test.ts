@@ -38,4 +38,18 @@ describe('POST /api/bookings/:id/cancel', () => {
     expect(stored.status).toBe('CANCELLED');
     expect(await seatsLeft()).toBe(10);
   });
+
+  it.each([
+    ['another user', 'USER' as const],
+    ['an admin', 'ADMIN' as const],
+  ])('returns 403 when %s cancels, and changes nothing', async (_case, role) => {
+    const { token } = await loginAs(role, `someone-${role.toLowerCase()}@example.com`);
+
+    const response = await cancel(token);
+
+    expect(response.status).toBe(403);
+    expect(response.body).toEqual({ message: 'You can only cancel your own bookings' });
+    expect((await prisma.booking.findUniqueOrThrow({ where: { id: bookingId } })).status).toBe('CONFIRMED');
+    expect(await seatsLeft()).toBe(7);
+  });
 });
