@@ -26,6 +26,9 @@ export const eventService = {
   },
 
   async delete(id: string): Promise<void> {
+    if (!(await eventRepository.findById(id))) {
+      throw new HttpError(404, 'Event not found');
+    }
     await eventRepository.delete(id);
   },
 };
