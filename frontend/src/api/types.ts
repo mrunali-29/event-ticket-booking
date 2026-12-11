@@ -19,6 +19,8 @@ export interface Event {
   /** In paise. */
   ticketPrice: number;
   seatsAvailable: number;
+  /** Capacity, including seats already booked. */
+  totalSeats: number;
 }
 
 export interface Booking {

@@ -12,6 +12,7 @@ export function anEvent(overrides: Record<string, unknown> = {}) {
     dateTime: inDays(30),
     ticketPrice: 150000,
     seatsAvailable: 42,
+    totalSeats: 100,
     createdAt: inDays(-1),
     ...overrides,
   };

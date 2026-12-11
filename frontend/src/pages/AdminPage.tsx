@@ -4,10 +4,10 @@ import { useEvents } from '../api/events';
 import type { Event } from '../api/types';
 import { AddSeatsDialog } from '../components/AddSeatsDialog';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { CategoryBadge, seatsLabel } from '../components/EventCard';
+import { CategoryBadge } from '../components/CategoryBadge';
 import { EventFormDialog } from '../components/EventFormDialog';
 import { EmptyState, ErrorState, Spinner } from '../components/states';
-import { formatDateTime, formatPrice } from '../lib/format';
+import { formatDateTime, formatPrice, seatsLabel } from '../lib/format';
 
 type Action = 'edit' | 'seats' | 'delete' | null;
 

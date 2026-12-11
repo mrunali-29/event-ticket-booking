@@ -23,3 +23,8 @@ export function toDateTimeInput(iso: string): string {
   const date = new Date(iso);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
+
+export function seatsLabel(seats: number): string {
+  if (seats === 0) return 'No seats left';
+  return `${seats} ${seats === 1 ? 'seat' : 'seats'} left`;
+}
