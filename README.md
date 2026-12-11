@@ -16,7 +16,7 @@ cd backend
 npm install
 copy .env.example .env      # first time only; then put your PostgreSQL password in .env
 npx prisma migrate deploy
-npm run db:seed             # admin from ADMIN_* in .env, plus 10 demo events (safe to re-run)
+npm run db:seed             # admin from ADMIN_* in .env, plus 10 demo events with guests (safe to re-run)
 npm run dev
 ```
 
@@ -31,6 +31,18 @@ npm run dev
 Port 5180 must be free: the backend only accepts browser requests from `FRONTEND_ORIGIN` (default `http://localhost:5180`).
 
 Tests: `npm test` in either folder.
+
+## Extra features (beyond the spec)
+
+### Event guests (lineup)
+
+Each event can list who is appearing: headliners, speakers, athletes or cast.
+
+- A guest has a **name** and a **role** (both required, e.g. "Headliner", "Keynote speaker", "Lead actor", "Team captain"). An event has **0 to 10** guests, and deleting the event deletes them.
+- Admins send `guests: [{ "name": "...", "role": "..." }]` in `POST /api/events` or `PUT /api/events/:id`. **The list replaces the old one**, and its order is the lineup order. Leaving `guests` out of a PUT keeps the current lineup; `[]` clears it. Users can't change guests (403).
+- `GET /api/events`, search and the other event responses include each event's `guests` in order.
+- In the app, event cards show who is featuring, clicking an event opens a details page with the full lineup (titled Artists, Speakers, Athletes or Cast), and the admin form can add, remove and reorder guests.
+- The demo events are seeded with made-up names.
 
 ## Assumptions & Decisions
 
