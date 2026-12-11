@@ -30,11 +30,48 @@ _To be completed._
 - **`eventCode` is unique and case-sensitive**; text fields are trimmed before saving. A duplicate code gives 409 "An event with code X already exists".
 - **Updates use `PUT` with the full event**, validated exactly like create. An event may keep its own code; taking another event's code gives 409.
 - **An unknown id gives 404 "Event not found"**, including ids that are not UUIDs.
-- **Deleting an event returns 204. Deleting an event that has bookings is blocked with 409** rather than deleting the bookings with it, so no user loses a booking silently. The admin has to deal with those bookings first. (Bookings arrive in Step 9; that is when this rule gets its test and implementation.)
+- **Deleting an event returns 204. Deleting an event that has bookings is blocked with 409** rather than deleting the bookings with it, so no user loses a booking silently. This counts cancelled bookings too: they are the booking history, so an event with any booking stays. The bookings foreign key is `ON DELETE RESTRICT`, so the database itself refuses the delete and the API turns that into 409; there is no separate "has bookings?" query that a new booking could slip past.
 - **"Upcoming" means `dateTime` is after the current moment.** `GET /api/events` and `/api/events/search` return only upcoming events, soonest first.
 - **Search filters are all optional and combine with AND.** `name` and `venue` match partially, ignoring case. `category` ignores case. `from`/`to` and `minPrice`/`maxPrice` are inclusive; a date-only `to` (`2027-01-31`) covers the whole day. A range with min above max, or a malformed value, gives 400.
 - Validation stops at the first bad field and returns `{ "message": "..." }` naming it, like the auth routes.
-- The duplicate-code check runs before the insert. Two admins saving the same code at the same moment would hit the database's unique index and get a 500 instead of a 409; that race is accepted for now.
+- **The unique index is what guarantees one event per code.** The service checks for the code first (the usual case), and if two requests race past that check, the database's unique-constraint error (Prisma `P2002`) is turned into the same 409.
+- **`PUT` replaces `seatsAvailable` as well.** To add seats without overwriting seats that bookings just took, use `POST /api/events/:id/add-seats`.
+- **The database also refuses negative seats or prices** (CHECK constraints), as a backstop behind the application's checks.
+
+### Bookings
+
+- **Any logged-in user can book, admins included.** `POST /api/events/:id/book` with `{ "tickets": n }` returns 201 with the booking.
+- **`tickets` (and `seats` in add-seats) must be a JSON whole number of at least 1.** `"2"`, `2.5`, `0`, `null` and a missing value all give 400; strings are not converted to numbers.
+- **The price is fixed at booking time.** `totalPrice = ticketPrice × tickets` is stored on the booking in paise/cents and never recalculated, so a later price change does not touch existing bookings.
+- **Totals must fit a PostgreSQL `INTEGER`** (up to 2,147,483,647 paise, about ₹2.1 crore per booking). A larger total gives 400 "book fewer tickets" instead of an overflow. The same limit applies to seats per event.
+- **Booking and cancelling close when the event starts** (`dateTime` is now or earlier): both give 400 after that.
+- **Not enough seats gives 409**, and nothing changes.
+
+#### Preventing overbooking (Step 10)
+
+Seats are taken with one **atomic conditional update** inside the transaction that creates the booking:
+
+```sql
+UPDATE events SET seats_available = seats_available - n
+WHERE id = $1 AND seats_available >= n AND date_time > now()
+```
+
+If it changes no row, there were not enough seats (or the event had started), and the API answers 409 (or 400). If it changes the row, PostgreSQL holds that row's lock until the transaction commits. A second request for the same event waits on the lock, then checks `seats_available >= n` again against the new value, so two requests can never both take the last seat. The price is read after the update, while the row is locked.
+
+I chose this over `SELECT ... FOR UPDATE` in a transaction because it is one statement with no read-then-write gap, and Prisma supports it directly (`updateMany` with `decrement`), so no raw SQL is needed. The lock is held only for that statement and the booking insert. A test fires 10 bookings at once for the last seat: exactly one gets 201 and seats end at 0. The CHECK constraint (`seats_available >= 0`) would still stop a negative count if a future code path got this wrong.
+
+#### My bookings and cancelling
+
+- **`GET /api/bookings/me` returns all of the caller's bookings, cancelled ones included**, newest first, each with its event.
+- **Only the booking's owner can cancel it.** Anyone else gets 403, admins included: an admin manages events, not other people's bookings.
+- **Cancelling is one transaction:** the status becomes `CANCELLED` and the tickets go back to the event's seats together. The status change is itself conditional (`WHERE status = 'CONFIRMED'`), so two cancels at the same moment refund the seats once; the second gets 409.
+- The checks run in this order: unknown booking 404, not the owner 403, event already started 400, already cancelled 409.
+- **Cancelled bookings stay in the database** with their status, so the history is kept.
+
+#### Adding seats (Step 12)
+
+- **`POST /api/events/:id/add-seats` with `{ "seats": n }` is admin-only** and returns 200 with the updated event.
+- It is an atomic increment (`seats_available = seats_available + n`), so it never overwrites seats that a booking takes at the same moment.
 
 ### Testing
 
