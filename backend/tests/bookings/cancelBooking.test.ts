@@ -52,4 +52,21 @@ describe('POST /api/bookings/:id/cancel', () => {
     expect((await prisma.booking.findUniqueOrThrow({ where: { id: bookingId } })).status).toBe('CONFIRMED');
     expect(await seatsLeft()).toBe(7);
   });
+
+  it('returns 409 when the booking is already cancelled, and refunds the seats only once', async () => {
+    await cancel().expect(200);
+
+    const response = await cancel();
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ message: 'This booking is already cancelled' });
+    expect(await seatsLeft()).toBe(10);
+  });
+
+  it('refunds the seats only once when the same booking is cancelled twice at the same moment', async () => {
+    const statuses = (await Promise.all([cancel(), cancel(), cancel()])).map((r) => r.status).sort();
+
+    expect(statuses).toEqual([200, 409, 409]);
+    expect(await seatsLeft()).toBe(10);
+  });
 });
