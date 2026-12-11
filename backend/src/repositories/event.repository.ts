@@ -19,4 +19,8 @@ export const eventRepository = {
   update(id: string, data: EventData): Promise<Event> {
     return prisma.event.update({ where: { id }, data });
   },
+
+  delete(id: string): Promise<Event> {
+    return prisma.event.delete({ where: { id } });
+  },
 };

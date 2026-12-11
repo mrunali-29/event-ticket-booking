@@ -11,3 +11,8 @@ export async function updateEvent(req: Request<{ id: string }>, res: Response): 
   const event = await eventService.update(req.params.id, parseEventInput(req.body));
   res.status(200).json(event);
 }
+
+export async function deleteEvent(req: Request<{ id: string }>, res: Response): Promise<void> {
+  await eventService.delete(req.params.id);
+  res.status(204).end();
+}

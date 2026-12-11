@@ -24,4 +24,8 @@ export const eventService = {
     }
     return eventRepository.update(id, input);
   },
+
+  async delete(id: string): Promise<void> {
+    await eventRepository.delete(id);
+  },
 };
