@@ -1,0 +1,47 @@
+import request from 'supertest';
+import { app } from '../../src/app';
+import { prisma } from '../../src/lib/prisma';
+import { daysFromNow, eventInput, tokenFor } from './helpers';
+
+describe('PUT /api/events/:id', () => {
+  let adminToken: string;
+  let eventId: string;
+
+  beforeEach(async () => {
+    adminToken = await tokenFor('ADMIN');
+    const created = await request(app).post('/api/events').set('Authorization', adminToken).send(eventInput());
+    eventId = created.body.id;
+  });
+
+  it('lets an admin update an event and returns 200 with the new values', async () => {
+    const changes = eventInput({
+      eventCode: 'EVT-002',
+      name: 'Jazz Evening',
+      venue: 'Mumbai Hall',
+      category: 'THEATRE',
+      dateTime: daysFromNow(45),
+      ticketPrice: 99900,
+      seatsAvailable: 50,
+    });
+
+    const response = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', adminToken)
+      .send(changes);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      id: eventId,
+      eventCode: 'EVT-002',
+      name: 'Jazz Evening',
+      venue: 'Mumbai Hall',
+      category: 'THEATRE',
+      dateTime: changes.dateTime,
+      ticketPrice: 99900,
+      seatsAvailable: 50,
+      createdAt: expect.any(String),
+    });
+    const stored = await prisma.event.findUniqueOrThrow({ where: { id: eventId } });
+    expect(stored.name).toBe('Jazz Evening');
+  });
+});
