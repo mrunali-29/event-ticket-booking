@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { app } from '../../src/app';
 import { prisma } from '../../src/lib/prisma';
-import { insertEvent, loginAs } from '../helpers';
+import { daysFromNow, insertEvent, loginAs } from '../helpers';
 
 describe('POST /api/bookings/:id/cancel', () => {
   let ownerToken: string;
@@ -68,5 +68,16 @@ describe('POST /api/bookings/:id/cancel', () => {
 
     expect(statuses).toEqual([200, 409, 409]);
     expect(await seatsLeft()).toBe(10);
+  });
+
+  it('returns 400 once the event has started, and keeps the booking', async () => {
+    await prisma.event.update({ where: { id: eventId }, data: { dateTime: new Date(daysFromNow(-1)) } });
+
+    const response = await cancel();
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ message: 'Cannot cancel after the event has started' });
+    expect((await prisma.booking.findUniqueOrThrow({ where: { id: bookingId } })).status).toBe('CONFIRMED');
+    expect(await seatsLeft()).toBe(7);
   });
 });
