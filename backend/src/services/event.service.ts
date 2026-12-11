@@ -14,7 +14,11 @@ export const eventService = {
     return eventRepository.create(input);
   },
 
-  update(id: string, input: EventData): Promise<Event> {
+  async update(id: string, input: EventData): Promise<Event> {
+    const owner = await eventRepository.findByCode(input.eventCode);
+    if (owner && owner.id !== id) {
+      throw duplicateCode(input.eventCode);
+    }
     return eventRepository.update(id, input);
   },
 };
