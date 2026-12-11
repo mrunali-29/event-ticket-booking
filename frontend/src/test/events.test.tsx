@@ -56,8 +56,9 @@ describe('search and filters', () => {
     await screen.findByRole('article', { name: 'Arijit Live' });
 
     await user.type(screen.getByLabelText('Search events'), 'summit');
+    await user.click(screen.getByRole('button', { name: /More filters/ }));
     await user.type(screen.getByLabelText('Venue'), 'pune');
-    await user.selectOptions(screen.getByLabelText('Category'), 'CONFERENCE');
+    await user.click(screen.getByRole('button', { name: 'Conference' }));
 
     expect(await screen.findByRole('article', { name: 'Tech Summit' })).toBeInTheDocument();
     await waitFor(() =>
@@ -74,6 +75,7 @@ describe('search and filters', () => {
     const { user } = open();
     await screen.findByRole('article', { name: 'Arijit Live' });
 
+    await user.click(screen.getByRole('button', { name: /More filters/ }));
     await user.type(screen.getByLabelText('From date'), '2030-01-01');
     await user.type(screen.getByLabelText('To date'), '2030-01-31');
     await user.type(screen.getByLabelText('Min price (₹)'), '100');
@@ -93,7 +95,8 @@ describe('search and filters', () => {
     fakeApi(routes);
     const { user } = open();
 
-    await user.type(await screen.findByLabelText('Min price (₹)'), '500');
+    await user.click(await screen.findByRole('button', { name: /More filters/ }));
+    await user.type(screen.getByLabelText('Min price (₹)'), '500');
     await user.type(screen.getByLabelText('Max price (₹)'), '100');
 
     expect(await screen.findByText('Min price cannot be more than max price')).toBeInTheDocument();
