@@ -54,15 +54,24 @@ export const bookingRepository = {
     return prisma.booking.findUnique({ where: { id } });
   },
 
-  /** Marks the booking CANCELLED and returns its tickets to the event, in one transaction. */
-  cancel(booking: Booking): Promise<Booking> {
+  /**
+   * Marks a CONFIRMED booking CANCELLED and returns its tickets to the event, in
+   * one transaction. Returns null if it was not CONFIRMED any more: the status
+   * check is part of the UPDATE, so two cancels at once can't both refund.
+   */
+  cancel(booking: Booking): Promise<Booking | null> {
     return prisma.$transaction(async (tx) => {
-      const cancelled = await tx.booking.update({ where: { id: booking.id }, data: { status: 'CANCELLED' } });
+      const { count } = await tx.booking.updateMany({
+        where: { id: booking.id, status: 'CONFIRMED' },
+        data: { status: 'CANCELLED' },
+      });
+      if (count === 0) return null;
+
       await tx.event.update({
         where: { id: booking.eventId },
         data: { seatsAvailable: { increment: booking.tickets } },
       });
-      return cancelled;
+      return tx.booking.findUniqueOrThrow({ where: { id: booking.id } });
     });
   },
 };

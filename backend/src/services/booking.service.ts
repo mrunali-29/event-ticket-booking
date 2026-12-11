@@ -31,6 +31,10 @@ export const bookingService = {
     if (booking!.userId !== userId) {
       throw new HttpError(403, 'You can only cancel your own bookings');
     }
-    return bookingRepository.cancel(booking!);
+    const cancelled = await bookingRepository.cancel(booking!);
+    if (!cancelled) {
+      throw new HttpError(409, 'This booking is already cancelled');
+    }
+    return cancelled;
   },
 };
