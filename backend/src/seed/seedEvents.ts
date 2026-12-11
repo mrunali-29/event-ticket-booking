@@ -1,5 +1,6 @@
 import type { EventCategory } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
+import { DEMO_GUESTS } from './demoGuests';
 
 interface DemoEvent {
   eventCode: string;
@@ -35,9 +36,23 @@ function startsAt(now: Date, days: number, time: string): Date {
   return new Date(`${day}T${time}:00+05:30`);
 }
 
+/** Gives each demo event its lineup, unless it already has guests. */
+async function seedGuests(): Promise<void> {
+  const bare = await prisma.event.findMany({
+    where: { eventCode: { in: Object.keys(DEMO_GUESTS) }, guests: { none: {} } },
+    select: { id: true, eventCode: true },
+  });
+  await prisma.guest.createMany({
+    data: bare.flatMap(({ id, eventCode }) =>
+      DEMO_GUESTS[eventCode].map(([name, role], order) => ({ eventId: id, name, role, order })),
+    ),
+  });
+}
+
 /**
- * Adds the demo events that are missing. Idempotent: an event whose code already
- * exists is left alone, so re-running never undoes bookings or admin edits.
+ * Adds the demo events that are missing, then lineups for any without one.
+ * Idempotent: an event whose code already exists is otherwise left alone, so
+ * re-running never undoes bookings or admin edits. Returns the events added.
  */
 export async function seedEvents(now = new Date()): Promise<number> {
   const { count } = await prisma.event.createMany({
@@ -48,5 +63,6 @@ export async function seedEvents(now = new Date()): Promise<number> {
     })),
     skipDuplicates: true,
   });
+  await seedGuests();
   return count;
 }
