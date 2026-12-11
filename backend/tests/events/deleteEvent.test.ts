@@ -32,6 +32,15 @@ describe('DELETE /api/events/:id', () => {
     expect(await prisma.event.count()).toBe(1);
   });
 
-  // The 409 case (an event with bookings can't be deleted) is written in
-  // Step 9, when bookings exist.
+  it('returns 409 when the event has bookings, and keeps it', async () => {
+    const userToken = await tokenFor('USER');
+    await request(app).post(`/api/events/${eventId}/book`).set('Authorization', userToken).send({ tickets: 2 }).expect(201);
+
+    const response = await request(app).delete(`/api/events/${eventId}`).set('Authorization', adminToken);
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ message: 'Cannot delete an event that has bookings' });
+    expect(await prisma.event.count()).toBe(1);
+    expect(await prisma.booking.count()).toBe(1);
+  });
 });
