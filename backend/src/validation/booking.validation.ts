@@ -1,7 +1,5 @@
 import { HttpError } from '../errors';
-
-/** Largest value a PostgreSQL INTEGER column holds. */
-export const MAX_INT = 2_147_483_647;
+import { MAX_INT } from '../lib/limits';
 
 /** A JSON number that is a whole number from 1 up to MAX_INT; strings are not coerced. */
 export function isPositiveWholeNumber(value: unknown): value is number {

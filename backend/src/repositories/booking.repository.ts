@@ -1,7 +1,7 @@
 import { HttpError } from '../errors';
 import { prisma } from '../lib/prisma';
 import type { Booking } from '../generated/prisma/client';
-import { MAX_INT } from '../validation/booking.validation';
+import { MAX_INT } from '../lib/limits';
 
 export interface BookingRequest {
   userId: string;
