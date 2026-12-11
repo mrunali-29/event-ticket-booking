@@ -1,6 +1,8 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import type { Category, Event } from '../api/types';
+import { bookingBlockedReason } from '../lib/eventStatus';
 import { categoryLabel, formatDateTime, formatPrice } from '../lib/format';
+import { BookDialog } from './BookDialog';
 
 const BADGE: Record<Category, string> = {
   CONCERT: 'bg-pink-100 text-pink-800',
@@ -24,7 +26,10 @@ export function CategoryBadge({ category }: { category: Category }) {
 
 export function EventCard({ event }: { event: Event }) {
   const titleId = useId();
+  const reasonId = useId();
+  const [booking, setBooking] = useState(false);
   const seats = event.seatsAvailable;
+  const blocked = bookingBlockedReason(event);
 
   return (
     <article aria-labelledby={titleId} className="card flex flex-col p-5 transition hover:shadow-md">
@@ -46,6 +51,23 @@ export function EventCard({ event }: { event: Event }) {
       <p className={`mt-3 text-sm font-medium ${seats === 0 ? 'text-red-700' : seats <= 10 ? 'text-amber-700' : 'text-slate-500'}`}>
         {seatsLabel(seats)}
       </p>
+      <div className="mt-auto flex items-center gap-3 pt-4">
+        <button
+          type="button"
+          className="btn-primary flex-1"
+          disabled={blocked !== null}
+          aria-describedby={blocked ? reasonId : undefined}
+          onClick={() => setBooking(true)}
+        >
+          Book
+        </button>
+        {blocked && (
+          <span id={reasonId} className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
+            {blocked}
+          </span>
+        )}
+      </div>
+      {booking && <BookDialog event={event} onClose={() => setBooking(false)} />}
     </article>
   );
 }
