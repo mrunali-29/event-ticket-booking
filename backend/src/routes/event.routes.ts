@@ -1,8 +1,15 @@
 import { Router } from 'express';
 import { createEvent, deleteEvent, updateEvent } from '../controllers/event.controller';
+import { authenticate } from '../middleware/authenticate';
+import { requireRole } from '../middleware/requireRole';
 
 export const eventRouter = Router();
 
-eventRouter.post('/', createEvent);
-eventRouter.put('/:id', updateEvent);
-eventRouter.delete('/:id', deleteEvent);
+// Every event route needs a logged-in user.
+eventRouter.use(authenticate);
+
+const adminOnly = requireRole('ADMIN');
+
+eventRouter.post('/', adminOnly, createEvent);
+eventRouter.put('/:id', adminOnly, updateEvent);
+eventRouter.delete('/:id', adminOnly, deleteEvent);
