@@ -23,4 +23,13 @@ describe('POST /api/auth/register', () => {
     expect(response.body).not.toHaveProperty('passwordHash');
     expect(await prisma.user.count({ where: { email: validUser.email } })).toBe(1);
   });
+
+  it('stores a bcrypt hash, never the plain password', async () => {
+    await request(app).post('/api/auth/register').send(validUser);
+
+    const stored = await prisma.user.findUniqueOrThrow({ where: { email: validUser.email } });
+    expect(stored.passwordHash).not.toBe(validUser.password);
+    expect(stored.passwordHash).not.toContain(validUser.password);
+    expect(stored.passwordHash).toMatch(/^\$2[aby]\$\d{2}\$.{53}$/);
+  });
 });
