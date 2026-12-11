@@ -1,14 +1,41 @@
+import { HttpError } from '../errors';
 import { prisma } from '../lib/prisma';
 import type { Booking } from '../generated/prisma/client';
+import { MAX_INT } from '../validation/booking.validation';
 
-export type NewBooking = Pick<Booking, 'userId' | 'eventId' | 'tickets' | 'totalPrice'>;
+export interface BookingRequest {
+  userId: string;
+  eventId: string;
+  tickets: number;
+  now: Date;
+}
 
 export const bookingRepository = {
-  /** Stores the booking and sets the event's remaining seats in one transaction. */
-  createWithSeats(data: NewBooking, seatsLeft: number): Promise<Booking> {
+  /**
+   * Takes the seats and stores the booking in one transaction, or returns null
+   * when the event no longer has enough seats or has started.
+   *
+   * The seat check and the decrement are one conditional UPDATE
+   * (... SET seats = seats - n WHERE seats >= n), so two requests can never
+   * both take the last seat: the second waits on the row lock, re-checks the
+   * condition against the new value, and matches nothing.
+   */
+  create({ userId, eventId, tickets, now }: BookingRequest): Promise<Booking | null> {
     return prisma.$transaction(async (tx) => {
-      await tx.event.update({ where: { id: data.eventId }, data: { seatsAvailable: seatsLeft } });
-      return tx.booking.create({ data });
+      const { count } = await tx.event.updateMany({
+        where: { id: eventId, seatsAvailable: { gte: tickets }, dateTime: { gt: now } },
+        data: { seatsAvailable: { decrement: tickets } },
+      });
+      if (count === 0) return null;
+
+      // This transaction now holds the row lock, so the price can't change under us.
+      const { ticketPrice } = await tx.event.findUniqueOrThrow({ where: { id: eventId } });
+      const totalPrice = ticketPrice * tickets;
+      if (totalPrice > MAX_INT) {
+        // Throwing rolls back the seat decrement.
+        throw new HttpError(400, 'Booking total is too large; book fewer tickets');
+      }
+      return tx.booking.create({ data: { userId, eventId, tickets, totalPrice } });
     });
   },
 };

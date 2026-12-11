@@ -1,25 +1,24 @@
 import { HttpError } from '../errors';
-import type { Booking } from '../generated/prisma/client';
-import { MAX_INT } from '../validation/booking.validation';
+import type { Booking, Event } from '../generated/prisma/client';
 import { bookingRepository } from '../repositories/booking.repository';
 import { eventService } from './event.service';
 
+function assertNotStarted(event: Event, now: Date): void {
+  if (event.dateTime <= now) {
+    throw new HttpError(400, 'This event has already started');
+  }
+}
+
 export const bookingService = {
   async book(userId: string, eventId: string, tickets: number): Promise<Booking> {
-    const event = await eventService.get(eventId);
-    if (event.dateTime <= new Date()) {
-      throw new HttpError(400, 'This event has already started');
-    }
-    if (event.seatsAvailable < tickets) {
-      throw new HttpError(409, 'Not enough seats available');
-    }
-    const totalPrice = event.ticketPrice * tickets;
-    if (totalPrice > MAX_INT) {
-      throw new HttpError(400, 'Booking total is too large; book fewer tickets');
-    }
-    return bookingRepository.createWithSeats(
-      { userId, eventId, tickets, totalPrice },
-      event.seatsAvailable - tickets,
-    );
+    const now = new Date();
+    assertNotStarted(await eventService.get(eventId), now);
+
+    const booking = await bookingRepository.create({ userId, eventId, tickets, now });
+    if (booking) return booking;
+
+    // The atomic update matched nothing: find out why from the current row.
+    assertNotStarted(await eventService.get(eventId), now);
+    throw new HttpError(409, 'Not enough seats available');
   },
 };
