@@ -4,6 +4,7 @@ import { CATEGORIES, Category, Event } from '../api/types';
 import { categoryLabel, rupeesToPaise, toDateTimeInput } from '../lib/format';
 import { hasErrors } from '../lib/validation';
 import { Field, SelectField } from './Field';
+import { GuestDraft, GuestEditor } from './GuestEditor';
 import { Modal } from './Modal';
 import { FormError } from './states';
 
@@ -20,7 +21,11 @@ export function EventFormDialog({ event, onClose }: { event?: Event; onClose: ()
     price: event ? String(event.ticketPrice / 100) : '',
     seats: '',
   });
+  const [guests, setGuests] = useState<GuestDraft[]>(
+    () => event?.guests.map(({ id, name, role }) => ({ key: id, name, role })) ?? [],
+  );
   const [errors, setErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
+  const [submitted, setSubmitted] = useState(false);
   const save = useSaveEvent(event, onClose);
 
   const bind = (key: keyof typeof form) => ({
@@ -40,7 +45,9 @@ export function EventFormDialog({ event, onClose }: { event?: Event; onClose: ()
       seats: event || isWholeNumber(form.seats) ? undefined : 'Enter a whole number of seats, 0 or more',
     };
     setErrors(found);
-    if (hasErrors(found)) return;
+    setSubmitted(true);
+    const lineup = guests.map(({ name, role }) => ({ name: name.trim(), role: role.trim() }));
+    if (hasErrors(found) || lineup.some((g) => !g.name || !g.role)) return;
 
     save.mutate({
       eventCode: form.eventCode.trim(),
@@ -50,6 +57,7 @@ export function EventFormDialog({ event, onClose }: { event?: Event; onClose: ()
       dateTime: new Date(form.dateTime).toISOString(),
       ticketPrice: rupeesToPaise(form.price),
       ...(event ? {} : { seatsAvailable: Number(form.seats) }),
+      guests: lineup,
     });
   }
 
@@ -74,6 +82,7 @@ export function EventFormDialog({ event, onClose }: { event?: Event; onClose: ()
           <Field label="Ticket price (₹)" type="number" min="0" step="0.01" inputMode="decimal" {...bind('price')} />
           {!event && <Field label="Seats" type="number" min="0" step="1" inputMode="numeric" {...bind('seats')} />}
         </div>
+        <GuestEditor guests={guests} onChange={setGuests} showErrors={submitted} />
         <div className="flex justify-end gap-2 border-t border-line pt-4">
           <button type="button" className="btn-secondary" onClick={onClose}>
             Close

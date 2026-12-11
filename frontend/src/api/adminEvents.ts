@@ -1,9 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../components/Toast';
 import { api } from './client';
-import type { Event } from './types';
+import type { Event, Guest } from './types';
 
-export type EventDetails = Pick<Event, 'eventCode' | 'name' | 'venue' | 'category' | 'dateTime' | 'ticketPrice'>;
+export type EventDetails = Pick<Event, 'eventCode' | 'name' | 'venue' | 'category' | 'dateTime' | 'ticketPrice'> & {
+  /** The whole lineup, in order; it replaces the old one. */
+  guests: Pick<Guest, 'name' | 'role'>[];
+};
 
 function useRefreshEvents() {
   const queryClient = useQueryClient();
