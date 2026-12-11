@@ -27,4 +27,24 @@ describe('POST /api/events/:id/book', () => {
     expect(response.status).toBe(201);
     expect(await seatsLeft()).toBe(7);
   });
+
+  it('stores a CONFIRMED booking for the user and event and returns it', async () => {
+    const before = Date.now();
+
+    const response = await book({ tickets: 2 });
+
+    const expected = {
+      id: expect.any(String),
+      userId,
+      eventId,
+      tickets: 2,
+      totalPrice: 300000,
+      status: 'CONFIRMED',
+      bookedAt: expect.any(String),
+    };
+    expect(response.body).toEqual(expected);
+    const stored = await prisma.booking.findUniqueOrThrow({ where: { id: response.body.id } });
+    expect(stored).toMatchObject({ userId, eventId, tickets: 2, totalPrice: 300000, status: 'CONFIRMED' });
+    expect(stored.bookedAt.getTime()).toBeGreaterThanOrEqual(before - 1000);
+  });
 });
