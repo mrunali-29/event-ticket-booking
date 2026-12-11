@@ -31,7 +31,7 @@ export function Hero({ search, onSearch }: { search: string; onSearch: (value: s
       <div aria-hidden="true" className="absolute -top-20 -left-16 size-64 rounded-full bg-white/10 blur-2xl" />
       <div aria-hidden="true" className="absolute -right-10 -bottom-24 size-72 rounded-full bg-amber-300/20 blur-2xl" />
       <div className="relative mx-auto max-w-2xl space-y-5">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">Find your next great night out</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">Find your next great night out</h1>
         <p className="text-base text-white/85 sm:text-lg">
           Concerts, conferences, sports and theatre across India. Book in seconds.
         </p>

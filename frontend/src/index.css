@@ -67,7 +67,7 @@ body {
     @apply btn border border-line bg-surface text-ink enabled:hover:bg-subtle;
   }
   .btn-danger {
-    @apply btn border border-red-500/30 bg-surface text-red-600 enabled:hover:bg-red-500/10;
+    @apply btn border border-red-500/30 bg-surface text-red-600 enabled:hover:bg-red-500/10 dark:text-red-400;
   }
   .input {
     @apply block w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink shadow-sm placeholder:text-muted focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none aria-invalid:border-red-500;

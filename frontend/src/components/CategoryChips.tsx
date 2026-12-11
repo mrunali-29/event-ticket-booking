@@ -9,7 +9,7 @@ export function CategoryChips({ value, onChange }: { value: string; onChange: (c
   ];
 
   return (
-    <div role="group" aria-label="Category" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
+    <div role="group" aria-label="Category" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
       {chips.map(({ key, label, icon: Icon, chip, accent }) => {
         const selected = value === key;
         return (
