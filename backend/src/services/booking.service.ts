@@ -3,8 +3,13 @@ import type { Booking, Event } from '../generated/prisma/client';
 import { BookingWithEvent, bookingRepository } from '../repositories/booking.repository';
 import { eventService } from './event.service';
 
+/** Booking and cancelling both close when the event starts. */
+function hasStarted(event: Event, now = new Date()): boolean {
+  return event.dateTime <= now;
+}
+
 function assertNotStarted(event: Event, now: Date): void {
-  if (event.dateTime <= now) {
+  if (hasStarted(event, now)) {
     throw new HttpError(400, 'This event has already started');
   }
 }
@@ -34,8 +39,7 @@ export const bookingService = {
     if (booking.userId !== userId) {
       throw new HttpError(403, 'You can only cancel your own bookings');
     }
-    const event = await eventService.get(booking.eventId);
-    if (event.dateTime <= new Date()) {
+    if (hasStarted(await eventService.get(booking.eventId))) {
       throw new HttpError(400, 'Cannot cancel after the event has started');
     }
     const cancelled = await bookingRepository.cancel(booking);
