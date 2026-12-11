@@ -5,7 +5,7 @@ export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
     path: 'prisma/migrations',
-    // `npx prisma db seed` creates the admin user from ADMIN_* in .env.
+    // `npx prisma db seed` creates the admin user from ADMIN_* in .env, and demo events.
     seed: 'tsx prisma/seed.ts',
   },
   datasource: {
