@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useCancelBooking, useMyBookings } from '../api/bookings';
 import type { Booking } from '../api/types';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { EmptyState, ErrorState, Spinner } from '../components/states';
+import { EmptyState, ErrorState, Skeleton } from '../components/states';
 import { Ticket } from '../components/Ticket';
 import { CATEGORY_STYLES } from '../lib/categories';
 import { canCancel, hasStarted } from '../lib/eventStatus';
@@ -109,11 +109,12 @@ export function BookingsPage() {
         <p className="text-sm text-muted">Your tickets, newest first.</p>
       </div>
       {bookings.isPending ? (
-        <Spinner label="Loading your bookings…" />
+        <Skeleton label="Loading your bookings…" />
       ) : bookings.isError ? (
         <ErrorState message={bookings.error.message} onRetry={() => void bookings.refetch()} />
       ) : bookings.data.length === 0 ? (
         <EmptyState title="No bookings yet">
+          <p className="mb-4">Find something you love and your tickets will appear here.</p>
           <Link to="/" className="btn-primary">
             <TicketIcon className="size-4" aria-hidden="true" />
             Browse events

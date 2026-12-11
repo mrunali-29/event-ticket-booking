@@ -7,7 +7,7 @@ import { AddSeatsDialog } from '../components/AddSeatsDialog';
 import { CategoryBadge } from '../components/CategoryBadge';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EventFormDialog } from '../components/EventFormDialog';
-import { EmptyState, ErrorState, Spinner } from '../components/states';
+import { EmptyState, ErrorState, Skeleton } from '../components/states';
 import { formatDateTime, formatPrice } from '../lib/format';
 
 type Action = 'edit' | 'seats' | 'delete' | null;
@@ -88,7 +88,7 @@ export function AdminPage() {
         </button>
       </div>
       {events.isPending ? (
-        <Spinner label="Loading events…" />
+        <Skeleton label="Loading events…" />
       ) : events.isError ? (
         <ErrorState message={events.error.message} onRetry={() => void events.refetch()} />
       ) : events.data.length === 0 ? (

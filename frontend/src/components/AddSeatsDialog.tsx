@@ -21,7 +21,7 @@ export function AddSeatsDialog({ event, onClose }: { event: Event; onClose: () =
     <Modal title={`Add seats to ${event.name}`} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         <FormError message={add.error?.message} />
-        <p className="text-sm text-slate-600">Seats available now: {event.seatsAvailable}</p>
+        <p className="text-sm text-muted">Seats available now: {event.seatsAvailable}</p>
         <Field label="Seats to add" type="number" min="1" step="1" inputMode="numeric" value={seats} error={error}
           onChange={(e) => setSeats(e.target.value)} />
         <div className="flex justify-end gap-2">

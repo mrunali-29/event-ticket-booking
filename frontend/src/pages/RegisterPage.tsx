@@ -49,13 +49,13 @@ export function RegisterPage() {
         <Field label="Name" autoComplete="name" {...bind('name')} />
         <Field label="Email" type="email" autoComplete="email" {...bind('email')} />
         <Field label="Password" type="password" autoComplete="new-password" {...bind('password')} />
-        <button type="submit" className="btn-primary w-full" disabled={submit.isPending}>
+        <button type="submit" className="btn-primary w-full py-3" disabled={submit.isPending}>
           {submit.isPending ? 'Creating account…' : 'Create account'}
         </button>
       </form>
-      <p className="mt-4 text-center text-sm text-slate-500">
+      <p className="mt-4 text-center text-sm text-muted">
         Already have an account?{' '}
-        <Link to="/login" state={location.state} className="font-semibold text-brand-700 hover:underline">
+        <Link to="/login" state={location.state} className="font-semibold text-accent hover:underline">
           Log in
         </Link>
       </p>

@@ -30,13 +30,13 @@ export function LoginPage() {
           onChange={(e) => setEmail(e.target.value)} />
         <Field label="Password" type="password" autoComplete="current-password" value={password} error={errors.password}
           onChange={(e) => setPassword(e.target.value)} />
-        <button type="submit" className="btn-primary w-full" disabled={submit.isPending}>
+        <button type="submit" className="btn-primary w-full py-3" disabled={submit.isPending}>
           {submit.isPending ? 'Logging in…' : 'Log in'}
         </button>
       </form>
-      <p className="mt-4 text-center text-sm text-slate-500">
+      <p className="mt-4 text-center text-sm text-muted">
         New here?{' '}
-        <Link to="/register" state={location.state} className="font-semibold text-brand-700 hover:underline">
+        <Link to="/register" state={location.state} className="font-semibold text-accent hover:underline">
           Create an account
         </Link>
       </p>

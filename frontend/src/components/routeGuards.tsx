@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
-import { ErrorState, Spinner } from './states';
+import { ErrorState, Skeleton } from './states';
 
 /** Pages for logged-in users only; everyone else goes to the login page. */
 export function ProtectedRoute() {
@@ -11,7 +11,7 @@ export function ProtectedRoute() {
   if (user) return <Outlet />;
   return (
     <main className="mx-auto max-w-lg px-4 py-16">
-      {userError ? <ErrorState message={userError.message} onRetry={retryUser} /> : <Spinner />}
+      {userError ? <ErrorState message={userError.message} onRetry={retryUser} /> : <Skeleton label="Loading…" />}
     </main>
   );
 }

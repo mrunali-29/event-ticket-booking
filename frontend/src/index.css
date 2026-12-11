@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark mode is a class on <html>, set by the toggle. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* The one colour theme: change it here and the whole app follows. */
 @theme {
   --color-brand-50: #eef2ff;
@@ -35,8 +38,20 @@
   }
 }
 
+/* Dark mode swaps the role colours; everything built on them follows. */
+.dark {
+  color-scheme: dark;
+  --color-page: #0b1020;
+  --color-surface: #151b2e;
+  --color-subtle: #1f2740;
+  --color-line: #2b3553;
+  --color-ink: #e8ecf8;
+  --color-muted: #9aa6c3;
+  --color-accent: #a5b4fc;
+}
+
 body {
-  @apply bg-page text-ink antialiased;
+  @apply bg-page text-ink antialiased transition-colors duration-300;
 }
 
 /* A utility, not a component class, so the button variants below can @apply it. */
