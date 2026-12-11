@@ -50,10 +50,6 @@ export const eventRepository = {
     return prisma.event.update({ where: { id }, data });
   },
 
-  setSeats(id: string, seatsAvailable: number): Promise<Event> {
-    return prisma.event.update({ where: { id }, data: { seatsAvailable } });
-  },
-
   delete(id: string): Promise<Event> {
     return prisma.event.delete({ where: { id } });
   },
