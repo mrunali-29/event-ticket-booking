@@ -45,6 +45,17 @@ describe('POST /api/auth/register', () => {
     expect(await prisma.user.count()).toBe(1);
   });
 
+  it('always creates a USER, ignoring any role sent in the body', async () => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ ...validUser, role: 'ADMIN' });
+
+    expect(response.status).toBe(201);
+    expect(response.body.role).toBe('USER');
+    const stored = await prisma.user.findUniqueOrThrow({ where: { email: validUser.email } });
+    expect(stored.role).toBe('USER');
+  });
+
   it.each([
     ['name is missing', { name: undefined }, 'Name is required'],
     ['name is blank', { name: '   ' }, 'Name is required'],
