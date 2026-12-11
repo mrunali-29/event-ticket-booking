@@ -13,4 +13,8 @@ export const eventService = {
     }
     return eventRepository.create(input);
   },
+
+  update(id: string, input: EventData): Promise<Event> {
+    return eventRepository.update(id, input);
+  },
 };

@@ -11,4 +11,8 @@ export const eventRepository = {
   findByCode(eventCode: string): Promise<Event | null> {
     return prisma.event.findUnique({ where: { eventCode } });
   },
+
+  update(id: string, data: EventData): Promise<Event> {
+    return prisma.event.update({ where: { id }, data });
+  },
 };
