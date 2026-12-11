@@ -7,7 +7,30 @@ A TDD kata: an event ticket booking system built test-first.
 
 ## Setup
 
-_To be completed._
+Needs Node.js and PostgreSQL.
+
+**Backend** (http://localhost:3000), in one terminal:
+
+```powershell
+cd backend
+npm install
+copy .env.example .env      # first time only; then put your PostgreSQL password in .env
+npx prisma migrate deploy
+npm run db:seed             # creates the admin from ADMIN_* in .env
+npm run dev
+```
+
+**Frontend** (http://localhost:5173), in a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Port 5173 must be free: the backend only accepts browser requests from `FRONTEND_ORIGIN` (default `http://localhost:5173`).
+
+Tests: `npm test` in either folder.
 
 ## Assumptions & Decisions
 
@@ -76,6 +99,13 @@ I chose this over `SELECT ... FOR UPDATE` in a transaction because it is one sta
 ### Testing
 
 - Tests run against a separate PostgreSQL database (`TEST_DATABASE_URL`), which is migrated once per run and emptied before every test.
+
+### Frontend
+
+- **The JWT is kept in `localStorage`** and sent as a `Bearer` header. When the API rejects it (after 1 hour), the user is logged out.
+- **Hiding the admin screens is only a convenience**; the API is what refuses a `USER`.
+- **Prices are typed and shown in rupees** and converted to paise for the API. Dates are shown in the viewer's time zone, and a date filter covers that whole local day.
+- **"Manage events" lists upcoming events only**, because the API has no endpoint for past ones.
 
 ## My AI Usage
 
