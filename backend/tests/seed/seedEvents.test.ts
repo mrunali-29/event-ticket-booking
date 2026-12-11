@@ -36,4 +36,60 @@ describe('seedEvents', () => {
     expect(second).toHaveLength(first.length);
     expect(second[0].seatsAvailable).toBe(1);
   });
+
+  describe('guests', () => {
+    const withGuests = () =>
+      prisma.event.findMany({
+        orderBy: { eventCode: 'asc' },
+        include: { guests: { orderBy: { order: 'asc' } } },
+      });
+
+    it('gives every demo event 2 to 5 guests with a name and a role, numbered in order', async () => {
+      await seedEvents();
+
+      for (const { guests } of await withGuests()) {
+        expect(guests.length).toBeGreaterThanOrEqual(2);
+        expect(guests.length).toBeLessThanOrEqual(5);
+        expect(guests.every((g) => g.name.trim() && g.role.trim())).toBe(true);
+        expect(guests.map((g) => g.order)).toEqual(guests.map((_, i) => i));
+      }
+    });
+
+    it('never repeats a guest name', async () => {
+      await seedEvents();
+      const names = (await prisma.guest.findMany()).map((g) => g.name);
+
+      expect(new Set(names).size).toBe(names.length);
+    });
+
+    it('does not add them twice', async () => {
+      await seedEvents();
+      const count = await prisma.guest.count();
+
+      await seedEvents();
+
+      expect(await prisma.guest.count()).toBe(count);
+    });
+
+    it('fills in a demo event seeded before guests existed', async () => {
+      await seedEvents();
+      await prisma.guest.deleteMany();
+
+      await seedEvents();
+
+      expect((await withGuests()).every((e) => e.guests.length >= 2)).toBe(true);
+    });
+
+    it("leaves an admin's own lineup alone", async () => {
+      await seedEvents();
+      const [first] = await withGuests();
+      await prisma.guest.deleteMany({ where: { eventId: first.id } });
+      await prisma.guest.create({ data: { eventId: first.id, name: 'Special Guest', role: 'Headliner', order: 0 } });
+
+      await seedEvents();
+
+      const [after] = await withGuests();
+      expect(after.guests.map((g) => g.name)).toEqual(['Special Guest']);
+    });
+  });
 });
