@@ -13,8 +13,11 @@ export function EventFilters({ filters, onChange }: { filters: Filters; onChange
 
   return (
     <form role="search" aria-label="Filter events" className="card p-4" onSubmit={(e) => e.preventDefault()}>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Field label="Name" type="search" placeholder="Search by name" {...bind('name')} />
+      {/* Two columns even on phones, so the events are not pushed off the screen. */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="col-span-2 sm:col-span-1">
+          <Field label="Name" type="search" placeholder="Search by name" {...bind('name')} />
+        </div>
         <Field label="Venue" type="search" placeholder="Search by venue" {...bind('venue')} />
         <SelectField label="Category" {...bind('category')}>
           <option value="">All categories</option>
