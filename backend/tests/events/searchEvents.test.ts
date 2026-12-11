@@ -54,4 +54,25 @@ describe('GET /api/events/search', () => {
 
     expect(response.status).toBe(401);
   });
+
+  it.each([
+    ['minPrice is greater than maxPrice', { minPrice: '300000', maxPrice: '100000' }, 'minPrice cannot be greater than maxPrice'],
+    ['from is after to', { from: daysFromNow(30), to: daysFromNow(10) }, 'from cannot be after to'],
+    ['minPrice is negative', { minPrice: '-1' }, 'minPrice must be a non-negative integer (paise/cents)'],
+    ['maxPrice is not a number', { maxPrice: 'cheap' }, 'maxPrice must be a non-negative integer (paise/cents)'],
+    ['from is not a date', { from: 'tomorrow' }, 'from must be a valid ISO 8601 date'],
+    ['category is not allowed', { category: 'MOVIE' }, 'category must be one of CONCERT, CONFERENCE, SPORTS, THEATRE'],
+  ])('returns 400 when %s', async (_case, query, message) => {
+    const response = await search(query);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ message });
+  });
+
+  it('accepts equal min and max prices', async () => {
+    const response = await search({ minPrice: '150000', maxPrice: '150000' });
+
+    expect(response.status).toBe(200);
+    expect(codes(response.body)).toEqual(['ROCK-1']);
+  });
 });
