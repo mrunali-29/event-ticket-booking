@@ -115,4 +115,15 @@ describe('POST /api/events/:id/book', () => {
     expect(response.status).toBe(404);
     expect(response.body).toEqual({ message: 'Event not found' });
   });
+
+  it('returns 400 when the total would not fit the price column, and leaves the seats alone', async () => {
+    // Rs 10,000 x 3,000 tickets = 3,000,000,000 paise, above the INTEGER limit.
+    const big = await insertEvent({ eventCode: 'BIG', ticketPrice: 1_000_000, seatsAvailable: 5000 });
+
+    const response = await book({ tickets: 3000 }, big.id);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ message: 'Booking total is too large; book fewer tickets' });
+    expect((await prisma.event.findUniqueOrThrow({ where: { id: big.id } })).seatsAvailable).toBe(5000);
+  });
 });
