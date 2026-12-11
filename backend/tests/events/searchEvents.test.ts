@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { app } from '../../src/app';
-import { daysFromNow, insertEvent, tokenFor } from './helpers';
+import { daysFromNow, insertEvent, tokenFor } from '../helpers';
 
 /** Event codes from a search response, in response order. */
 function codes(body: { eventCode: string }[]): string[] {

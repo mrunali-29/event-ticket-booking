@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { app } from '../../src/app';
-import { daysFromNow, insertEvent, tokenFor } from './helpers';
+import { daysFromNow, insertEvent, tokenFor } from '../helpers';
 
 describe('GET /api/events', () => {
   it('returns only upcoming events, soonest first, to any logged-in user', async () => {

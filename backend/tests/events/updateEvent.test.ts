@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { app } from '../../src/app';
 import { prisma } from '../../src/lib/prisma';
-import { daysFromNow, eventInput, tokenFor } from './helpers';
+import { daysFromNow, eventInput, tokenFor } from '../helpers';
 
 describe('PUT /api/events/:id', () => {
   let adminToken: string;

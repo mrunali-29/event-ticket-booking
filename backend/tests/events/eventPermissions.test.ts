@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { app } from '../../src/app';
 import { prisma } from '../../src/lib/prisma';
-import { eventInput, tokenFor } from './helpers';
+import { eventInput, tokenFor } from '../helpers';
 
 /** Admin-only event routes: a USER gets 403 and nothing changes. */
 describe('event write routes as a USER', () => {

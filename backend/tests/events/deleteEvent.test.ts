@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { app } from '../../src/app';
 import { prisma } from '../../src/lib/prisma';
-import { eventInput, tokenFor } from './helpers';
+import { eventInput, tokenFor } from '../helpers';
 
 describe('DELETE /api/events/:id', () => {
   let adminToken: string;

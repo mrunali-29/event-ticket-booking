@@ -1,17 +1,24 @@
 import bcrypt from 'bcryptjs';
-import type { Event } from '../../src/generated/prisma/client';
+import type { Event } from '../src/generated/prisma/client';
 import request from 'supertest';
-import { app } from '../../src/app';
-import { prisma } from '../../src/lib/prisma';
+import { app } from '../src/app';
+import { prisma } from '../src/lib/prisma';
 
-/** Creates a user with the given role and returns a bearer token for it. */
-export async function tokenFor(role: 'USER' | 'ADMIN'): Promise<string> {
-  const email = `${role.toLowerCase()}@example.com`;
-  await prisma.user.create({
+/** Creates a user with the given role and logs in; returns the bearer header and user id. */
+export async function loginAs(
+  role: 'USER' | 'ADMIN',
+  email = `${role.toLowerCase()}@example.com`,
+): Promise<{ token: string; userId: string }> {
+  const user = await prisma.user.create({
     data: { name: role, email, role, passwordHash: await bcrypt.hash('secret123', 4) },
   });
   const response = await request(app).post('/api/auth/login').send({ email, password: 'secret123' });
-  return `Bearer ${response.body.token}`;
+  return { token: `Bearer ${response.body.token}`, userId: user.id };
+}
+
+/** Creates a user with the given role and returns a bearer header for it. */
+export async function tokenFor(role: 'USER' | 'ADMIN', email?: string): Promise<string> {
+  return (await loginAs(role, email)).token;
 }
 
 /** A date `days` from now (negative for the past), as an ISO string. */
