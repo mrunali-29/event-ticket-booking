@@ -12,6 +12,12 @@
   --color-accent-hover: #115e59;
   --color-link: #0f766e;
 
+  /* One colour per event category, for covers, chips, tags and stripes. */
+  --color-concert: #ea580c;
+  --color-conference: #2563eb;
+  --color-sports: #16a34a;
+  --color-theatre: #9f1239;
+
   /* Surfaces and text, named by role so they can be swapped as a set. */
   --color-page: #f8fafc;
   --color-surface: #ffffff;

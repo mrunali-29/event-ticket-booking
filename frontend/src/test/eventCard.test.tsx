@@ -36,15 +36,15 @@ describe('event card', () => {
     expect(card.queryByText(/Only \d+ left!/)).not.toBeInTheDocument();
   });
 
-  it('covers a sold-out event with a "Sold out" overlay', async () => {
+  it('marks a sold-out event with a "Sold out" ribbon', async () => {
     const card = await cardFor({ seatsAvailable: 0 });
 
-    expect(card.getByTestId('card-overlay')).toHaveTextContent('Sold out');
+    expect(card.getByTestId('sold-out-ribbon')).toHaveTextContent('Sold out');
   });
 
-  it('has no overlay while seats remain', async () => {
+  it('has no ribbon while seats remain', async () => {
     const card = await cardFor({});
 
-    expect(card.queryByTestId('card-overlay')).not.toBeInTheDocument();
+    expect(card.queryByTestId('sold-out-ribbon')).not.toBeInTheDocument();
   });
 });

@@ -32,7 +32,7 @@ function BookingTicket({ booking }: { booking: Booking }) {
   const cancel = useCancelBooking(booking, () => setConfirming(false));
   const { event, tickets, status } = booking;
   const confirmed = status === 'CONFIRMED';
-  const { icon: Icon } = CATEGORY_STYLES[event.category];
+  const { icon: Icon, fill, iconColour } = CATEGORY_STYLES[event.category];
 
   return (
     <>
@@ -59,8 +59,9 @@ function BookingTicket({ booking }: { booking: Booking }) {
         }
       >
         <div className="flex h-full">
-          <div className="flex w-16 shrink-0 items-center justify-center border-r border-line bg-subtle text-muted sm:w-20">
-            <Icon className="size-6" aria-hidden="true" />
+          <div data-testid="category-stripe" className={`w-2 shrink-0 ${fill} ${confirmed ? '' : 'opacity-40'}`} />
+          <div className="hidden w-16 shrink-0 items-center justify-center border-r border-line sm:flex">
+            <Icon className={`size-7 ${confirmed ? iconColour : 'text-muted'}`} aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1 space-y-2 p-5">
             <div className="flex flex-wrap items-center gap-2">
