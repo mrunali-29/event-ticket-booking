@@ -16,7 +16,7 @@ cd backend
 npm install
 copy .env.example .env      # first time only; then put your PostgreSQL password in .env
 npx prisma migrate deploy
-npm run db:seed             # creates the admin from ADMIN_* in .env
+npm run db:seed             # admin from ADMIN_* in .env, plus 10 demo events (safe to re-run)
 npm run dev
 ```
 
@@ -49,6 +49,7 @@ Tests: `npm test` in either folder.
 - **Every `/api/events` route needs a logged-in user.** Anyone logged in can list and search; only an `ADMIN` can create, update or delete (a `USER` gets 403).
 - **Money is an integer in paise/cents** (`ticketPrice: 150000` = ₹1,500.00), never a float, so there are no rounding errors. Search prices (`minPrice`, `maxPrice`) use the same unit. A price of 0 (a free event) is allowed.
 - **`seatsAvailable` is a non-negative integer**; 0 is allowed (sold out).
+- **`totalSeats` is the capacity**: the starting seats plus any added later. The API sets it; booking and cancelling don't change it. The frontend uses it to show how full an event is.
 - **`dateTime` must be an ISO 8601 string** (`2027-01-31` or `2027-01-31T19:30:00Z`) and is stored in UTC. Loose strings such as "next friday" are rejected, not guessed at. Creating an event in the past is not blocked; it simply never appears in listings.
 - **`eventCode` is unique and case-sensitive**; text fields are trimmed before saving. A duplicate code gives 409 "An event with code X already exists".
 - **Updates use `PUT` with all the event's details except seats**, validated like create. An event may keep its own code; taking another event's code gives 409.
