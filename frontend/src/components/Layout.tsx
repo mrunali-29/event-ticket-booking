@@ -20,6 +20,9 @@ export function Layout() {
             <NavLink to="/" end className={linkClass}>
               Events
             </NavLink>
+            <NavLink to="/bookings" className={linkClass}>
+              My bookings
+            </NavLink>
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden text-sm text-slate-500 sm:inline">{user?.name}</span>

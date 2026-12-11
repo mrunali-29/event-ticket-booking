@@ -20,3 +20,13 @@ export interface Event {
   ticketPrice: number;
   seatsAvailable: number;
 }
+
+export interface Booking {
+  id: string;
+  tickets: number;
+  /** In paise, fixed at booking time. */
+  totalPrice: number;
+  status: 'CONFIRMED' | 'CANCELLED';
+  bookedAt: string;
+  event: Event;
+}
