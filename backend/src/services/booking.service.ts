@@ -6,6 +6,9 @@ import { eventRepository } from '../repositories/event.repository';
 export const bookingService = {
   async book(userId: string, eventId: string, tickets: number): Promise<Booking> {
     const event = await eventRepository.findById(eventId);
+    if (event!.dateTime <= new Date()) {
+      throw new HttpError(400, 'This event has already started');
+    }
     if (event!.seatsAvailable < tickets) {
       throw new HttpError(409, 'Not enough seats available');
     }
