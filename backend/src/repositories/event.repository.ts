@@ -8,6 +8,10 @@ export const eventRepository = {
     return prisma.event.create({ data });
   },
 
+  findById(id: string): Promise<Event | null> {
+    return prisma.event.findUnique({ where: { id } });
+  },
+
   findByCode(eventCode: string): Promise<Event | null> {
     return prisma.event.findUnique({ where: { eventCode } });
   },

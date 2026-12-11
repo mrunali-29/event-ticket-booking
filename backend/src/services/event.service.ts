@@ -15,6 +15,9 @@ export const eventService = {
   },
 
   async update(id: string, input: EventData): Promise<Event> {
+    if (!(await eventRepository.findById(id))) {
+      throw new HttpError(404, 'Event not found');
+    }
     const owner = await eventRepository.findByCode(input.eventCode);
     if (owner && owner.id !== id) {
       throw duplicateCode(input.eventCode);
