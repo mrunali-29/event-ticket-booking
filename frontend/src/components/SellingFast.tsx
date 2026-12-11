@@ -1,5 +1,6 @@
 import { Flame } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { Event } from '../api/types';
 import { formatDateTime, formatPrice } from '../lib/format';
 import { bookedPercent } from '../lib/highlights';
@@ -19,7 +20,9 @@ function SellingFastItem({ event }: { event: Event }) {
       </EventCover>
       <div className="space-y-1 p-4">
         <h3 className="truncate font-semibold" title={event.name}>
-          {event.name}
+          <Link to={`/events/${event.id}`} className="hover:underline">
+            {event.name}
+          </Link>
         </h3>
         <p className="text-sm text-muted">{formatDateTime(event.dateTime)}</p>
         <div className="flex items-center justify-between pt-2">

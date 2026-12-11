@@ -1,5 +1,6 @@
 import { CalendarDays, MapPin } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { Event } from '../api/types';
 import { formatDateTime, formatPrice, seatsLabel } from '../lib/format';
 import { BookDialog } from './BookDialog';
@@ -21,7 +22,11 @@ export function FeaturedEvent({ event }: { event: Event }) {
           <span className="text-xs font-bold tracking-widest text-muted uppercase">Featured</span>
           <CategoryBadge category={event.category} />
         </div>
-        <h2 className="text-2xl font-bold tracking-tight break-words md:text-4xl">{event.name}</h2>
+        <h2 className="text-2xl font-bold tracking-tight break-words md:text-4xl">
+          <Link to={`/events/${event.id}`} className="hover:underline">
+            {event.name}
+          </Link>
+        </h2>
         <div className="space-y-1.5 text-muted">
           <p className="flex items-start gap-2">
             <MapPin className="mt-1 size-4 shrink-0" aria-hidden="true" />

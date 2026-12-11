@@ -1,5 +1,6 @@
 import { Clock, MapPin } from 'lucide-react';
 import { useId, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { Event } from '../api/types';
 import { bookingBlockedReason } from '../lib/eventStatus';
 import { formatDateTime, formatPrice } from '../lib/format';
@@ -34,7 +35,7 @@ export function EventCard({ event }: { event: Event }) {
   return (
     <article
       aria-labelledby={titleId}
-      className={`card group flex animate-rise flex-col transition duration-300 ${blocked ? '' : 'hover:-translate-y-1 hover:shadow-lg'}`}
+      className={`card group relative flex animate-rise flex-col transition duration-300 ${blocked ? '' : 'hover:-translate-y-1 hover:shadow-lg'}`}
     >
       <div className="relative">
         <EventCover category={event.category} className={`h-[140px] rounded-t-xl ${soldOut ? 'grayscale' : ''}`} />
@@ -68,7 +69,10 @@ export function EventCard({ event }: { event: Event }) {
             )}
           </div>
           <h3 id={titleId} className="text-lg leading-snug font-semibold break-words">
-            {event.name}
+            {/* The ::after stretches the link over the whole card. */}
+            <Link to={`/events/${event.id}`} className="after:absolute after:inset-0 after:rounded-xl hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-link">
+              {event.name}
+            </Link>
           </h3>
         </div>
         <div className="space-y-1.5 text-sm text-muted">
@@ -94,7 +98,7 @@ export function EventCard({ event }: { event: Event }) {
         </p>
         <button
           type="button"
-          className="btn-primary px-5"
+          className="btn-primary relative z-10 px-5"
           disabled={blocked !== null}
           aria-describedby={blocked ? reasonId : undefined}
           onClick={() => setBooking(true)}

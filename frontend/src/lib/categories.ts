@@ -4,6 +4,8 @@ import type { Category } from '../api/types';
 interface CategoryStyle {
   label: string;
   icon: LucideIcon;
+  /** What the people at such an event are called. */
+  lineupTitle: string;
   /** Solid fill: covers, tiles and stripes. */
   fill: string;
   /** A tinted tag, readable in light and dark. */
@@ -18,6 +20,7 @@ interface CategoryStyle {
 export const CATEGORY_STYLES: Record<Category, CategoryStyle> = {
   CONCERT: {
     label: 'Concert',
+    lineupTitle: 'Artists',
     icon: Music,
     fill: 'bg-concert',
     tag: 'bg-concert/10 text-orange-800 dark:bg-concert/20 dark:text-orange-300',
@@ -26,6 +29,7 @@ export const CATEGORY_STYLES: Record<Category, CategoryStyle> = {
   },
   CONFERENCE: {
     label: 'Conference',
+    lineupTitle: 'Speakers',
     icon: Presentation,
     fill: 'bg-conference',
     tag: 'bg-conference/10 text-blue-800 dark:bg-conference/25 dark:text-blue-300',
@@ -34,6 +38,7 @@ export const CATEGORY_STYLES: Record<Category, CategoryStyle> = {
   },
   SPORTS: {
     label: 'Sports',
+    lineupTitle: 'Athletes',
     icon: Trophy,
     fill: 'bg-sports',
     tag: 'bg-sports/10 text-green-800 dark:bg-sports/20 dark:text-green-300',
@@ -42,6 +47,7 @@ export const CATEGORY_STYLES: Record<Category, CategoryStyle> = {
   },
   THEATRE: {
     label: 'Theatre',
+    lineupTitle: 'Cast',
     icon: Drama,
     fill: 'bg-theatre',
     tag: 'bg-theatre/10 text-rose-900 dark:bg-theatre/40 dark:text-rose-200',
