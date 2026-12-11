@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { app } from '../../src/app';
 import { prisma } from '../../src/lib/prisma';
-import { eventInput, insertEvent, loginAs, tokenFor } from '../helpers';
+import { daysFromNow, eventInput, insertEvent, loginAs, tokenFor } from '../helpers';
 
 describe('POST /api/events/:id/book', () => {
   let userToken: string;
@@ -94,5 +94,15 @@ describe('POST /api/events/:id/book', () => {
 
     expect(response.status).toBe(201);
     expect(await seatsLeft()).toBe(0);
+  });
+
+  it('returns 400 for an event that has already started', async () => {
+    const past = await insertEvent({ eventCode: 'PAST', dateTime: new Date(daysFromNow(-1)), seatsAvailable: 10 });
+
+    const response = await book({ tickets: 1 }, past.id);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ message: 'This event has already started' });
+    expect(await prisma.booking.count()).toBe(0);
   });
 });
