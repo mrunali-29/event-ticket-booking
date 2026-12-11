@@ -107,6 +107,7 @@ describe('adding an event', () => {
       dateTime: new Date('2030-05-01T06:30').toISOString(),
       ticketPrice: 49950,
       seatsAvailable: 300,
+      guests: [],
     });
   });
 
