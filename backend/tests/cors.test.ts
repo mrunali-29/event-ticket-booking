@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { app } from '../src/app';
 
-const FRONTEND = 'http://localhost:5173';
+const FRONTEND = 'http://localhost:5180';
 
 describe('CORS', () => {
   it('answers a preflight from the frontend origin without needing a token', async () => {

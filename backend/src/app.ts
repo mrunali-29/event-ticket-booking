@@ -10,7 +10,7 @@ export const app = express();
 
 // Only the frontend may call the API from a browser. Runs before the routers so
 // preflight requests (which carry no token) are answered.
-const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
+const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:5180';
 app.use(cors({ origin: [FRONTEND_ORIGIN] }));
 app.use(express.json());
 

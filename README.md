@@ -9,7 +9,7 @@ A TDD kata: an event ticket booking system built test-first.
 
 Needs Node.js and PostgreSQL.
 
-**Backend** (http://localhost:3000), in one terminal:
+**Backend** (http://localhost:4000), in one terminal:
 
 ```powershell
 cd backend
@@ -20,7 +20,7 @@ npm run db:seed             # admin from ADMIN_* in .env, plus 10 demo events (s
 npm run dev
 ```
 
-**Frontend** (http://localhost:5173), in a second terminal:
+**Frontend** (http://localhost:5180), in a second terminal:
 
 ```powershell
 cd frontend
@@ -28,7 +28,7 @@ npm install
 npm run dev
 ```
 
-Port 5173 must be free: the backend only accepts browser requests from `FRONTEND_ORIGIN` (default `http://localhost:5173`).
+Port 5180 must be free: the backend only accepts browser requests from `FRONTEND_ORIGIN` (default `http://localhost:5180`).
 
 Tests: `npm test` in either folder.
 
