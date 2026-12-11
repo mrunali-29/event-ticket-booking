@@ -1,6 +1,6 @@
 import { HttpError } from '../errors';
 import { EventCategory } from '../generated/prisma/enums';
-import type { EventData, EventSearch } from '../repositories/event.repository';
+import type { EventData, EventDetails, EventSearch } from '../repositories/event.repository';
 
 const CATEGORIES = Object.values(EventCategory);
 // Date with optional time, e.g. 2027-01-31 or 2027-01-31T19:30:00.000Z. Rejects
@@ -32,12 +32,13 @@ export function parseIsoDate(value: unknown): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-/** Validates an untrusted create/update body; throws HttpError(400) on the first problem. */
-export function parseEventInput(body: unknown): EventData {
-  const { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable } = (body ?? {}) as Record<
-    string,
-    unknown
-  >;
+/**
+ * Validates an untrusted PUT body: every field except seatsAvailable, which PUT
+ * never changes (seats move only through booking, cancelling and add-seats).
+ * A seatsAvailable in the body is ignored. Throws HttpError(400) on the first problem.
+ */
+export function parseEventDetails(body: unknown): EventDetails {
+  const { eventCode, name, venue, category, dateTime, ticketPrice } = (body ?? {}) as Record<string, unknown>;
 
   const data = {
     eventCode: requiredText(eventCode, 'eventCode'),
@@ -58,6 +59,15 @@ export function parseEventInput(body: unknown): EventData {
     category,
     dateTime: date,
     ticketPrice: nonNegativeInteger(ticketPrice, 'ticketPrice must be a non-negative integer (paise/cents)'),
+  };
+}
+
+/** Validates an untrusted POST (create) body: the details plus the starting seatsAvailable. */
+export function parseEventInput(body: unknown): EventData {
+  const details = parseEventDetails(body);
+  const { seatsAvailable } = (body ?? {}) as Record<string, unknown>;
+  return {
+    ...details,
     seatsAvailable: nonNegativeInteger(seatsAvailable, 'seatsAvailable must be a non-negative integer'),
   };
 }

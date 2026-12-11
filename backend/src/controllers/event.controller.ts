@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { eventService } from '../services/event.service';
 import { parseCount } from '../validation/common';
-import { parseEventInput, parseEventSearch } from '../validation/event.validation';
+import { parseEventDetails, parseEventInput, parseEventSearch } from '../validation/event.validation';
 
 export async function listEvents(_req: Request, res: Response): Promise<void> {
   res.status(200).json(await eventService.listUpcoming());
@@ -18,7 +18,7 @@ export async function createEvent(req: Request, res: Response): Promise<void> {
 }
 
 export async function updateEvent(req: Request<{ id: string }>, res: Response): Promise<void> {
-  const event = await eventService.update(req.params.id, parseEventInput(req.body));
+  const event = await eventService.update(req.params.id, parseEventDetails(req.body));
   res.status(200).json(event);
 }
 

@@ -3,6 +3,8 @@ import type { Event, EventCategory } from '../generated/prisma/client';
 import { MAX_INT } from '../lib/limits';
 
 export type EventData = Omit<Event, 'id' | 'createdAt'>;
+/** What PUT may change: everything but the seats. */
+export type EventDetails = Omit<EventData, 'seatsAvailable'>;
 
 /** Optional filters; every one given must match. Dates and prices are inclusive. */
 export interface EventSearch {
@@ -47,7 +49,7 @@ export const eventRepository = {
     return prisma.event.findUnique({ where: { eventCode } });
   },
 
-  update(id: string, data: EventData): Promise<Event> {
+  update(id: string, data: EventDetails): Promise<Event> {
     return prisma.event.update({ where: { id }, data });
   },
 

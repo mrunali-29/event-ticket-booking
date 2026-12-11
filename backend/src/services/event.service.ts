@@ -1,7 +1,7 @@
 import { HttpError } from '../errors';
 import type { Event } from '../generated/prisma/client';
 import { FOREIGN_KEY_VIOLATION, UNIQUE_VIOLATION, isPrismaError } from '../lib/prismaErrors';
-import { EventData, EventSearch, eventRepository } from '../repositories/event.repository';
+import { EventData, EventDetails, EventSearch, eventRepository } from '../repositories/event.repository';
 
 function duplicateCode(eventCode: string): HttpError {
   return new HttpError(409, `An event with code ${eventCode} already exists`);
@@ -50,7 +50,7 @@ export const eventService = {
     return writingCode(input.eventCode, () => eventRepository.create(input));
   },
 
-  async update(id: string, input: EventData): Promise<Event> {
+  async update(id: string, input: EventDetails): Promise<Event> {
     await findExisting(id);
     await assertCodeAvailable(input.eventCode, id);
     return writingCode(input.eventCode, () => eventRepository.update(id, input));
