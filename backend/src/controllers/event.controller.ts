@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { eventService } from '../services/event.service';
-import { parseCount } from '../validation/booking.validation';
+import { parseCount } from '../validation/common';
 import { parseEventInput, parseEventSearch } from '../validation/event.validation';
 
 export async function listEvents(_req: Request, res: Response): Promise<void> {
