@@ -14,6 +14,11 @@ export function anEvent(overrides: Record<string, unknown> = {}) {
     seatsAvailable: 42,
     totalSeats: 100,
     createdAt: inDays(-1),
+    guests: [],
     ...overrides,
   };
 }
+
+/** A lineup of the given names, in order. */
+export const guests = (...names: string[]) =>
+  names.map((name, order) => ({ id: `g${order}`, name, role: order === 0 ? 'Headliner' : 'Vocalist', order }));
