@@ -39,6 +39,7 @@ describe('PUT /api/events/:id', () => {
       ticketPrice: 99900,
       seatsAvailable: 200,
       totalSeats: 200,
+      guests: [],
       createdAt: expect.any(String),
     });
     const stored = await prisma.event.findUniqueOrThrow({ where: { id: eventId } });
