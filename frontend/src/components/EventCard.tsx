@@ -7,6 +7,7 @@ import { BookDialog } from './BookDialog';
 import { CategoryBadge } from './CategoryBadge';
 import { EventCover } from './EventCover';
 import { SeatsMeter } from './SeatsMeter';
+import { StartsSoon } from './StartsSoon';
 
 function DateBadge({ iso }: { iso: string }) {
   const date = new Date(iso);
@@ -36,6 +37,7 @@ export function EventCard({ event }: { event: Event }) {
     >
       <div className="relative">
         <EventCover category={event.category} className={`h-[140px] rounded-t-xl ${soldOut ? 'grayscale' : ''}`} />
+        {!blocked && <StartsSoon iso={event.dateTime} className="absolute top-3 left-3" />}
         {soldOut && (
           // Clipped to the cover's corner; outside it so it stays red.
           <div data-testid="sold-out-ribbon" className="pointer-events-none absolute top-0 right-0 size-28 overflow-hidden rounded-tr-xl">

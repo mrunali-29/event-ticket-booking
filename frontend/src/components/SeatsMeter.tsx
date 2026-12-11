@@ -1,10 +1,11 @@
 import type { Event } from '../api/types';
 import { seatsLabel } from '../lib/format';
+import { bookedPercent } from '../lib/highlights';
 
 /** How full the event is; red once there is nothing left. */
 export function SeatsMeter({ event }: { event: Event }) {
   const { seatsAvailable: left, totalSeats: total } = event;
-  const booked = total > 0 ? Math.round(((total - left) / total) * 100) : 100;
+  const booked = Math.round(bookedPercent(event));
   const colour = left === 0 ? 'bg-red-600' : 'bg-accent';
 
   return (

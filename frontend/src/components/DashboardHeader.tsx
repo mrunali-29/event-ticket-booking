@@ -1,18 +1,27 @@
 import { Search } from 'lucide-react';
 import { useEvents } from '../api/events';
 import { cityOf } from '../lib/city';
+import { useCountUp } from '../lib/useCountUp';
+
+function Stats({ events, cities }: { events: number; cities: number }) {
+  const shownEvents = useCountUp(events);
+  const shownCities = useCountUp(cities);
+
+  return (
+    <section aria-label="Quick stats" className="text-sm text-muted">
+      <strong className="text-base font-semibold text-ink tabular-nums">{shownEvents}</strong> upcoming{' '}
+      {events === 1 ? 'event' : 'events'} · <strong className="text-base font-semibold text-ink tabular-nums">{shownCities}</strong>{' '}
+      {cities === 1 ? 'city' : 'cities'}
+    </section>
+  );
+}
 
 function QuickStats() {
   // Counts everything upcoming, whatever the filters below are set to.
   const { data } = useEvents();
-  if (!data) return <div className="h-5" />;
+  if (!data) return <div className="h-6" />;
   const cities = new Set(data.map((event) => cityOf(event.venue).toLowerCase())).size;
-
-  return (
-    <section aria-label="Quick stats" className="text-sm text-muted">
-      {data.length} upcoming {data.length === 1 ? 'event' : 'events'} · {cities} {cities === 1 ? 'city' : 'cities'}
-    </section>
-  );
+  return <Stats events={data.length} cities={cities} />;
 }
 
 /** The page title with the name search beside it. */
