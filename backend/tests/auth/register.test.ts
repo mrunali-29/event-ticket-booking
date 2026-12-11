@@ -44,4 +44,21 @@ describe('POST /api/auth/register', () => {
     expect(response.body).toEqual({ message: 'Email is already registered' });
     expect(await prisma.user.count()).toBe(1);
   });
+
+  it.each([
+    ['name is missing', { name: undefined }, 'Name is required'],
+    ['name is blank', { name: '   ' }, 'Name is required'],
+    ['email is missing', { email: undefined }, 'A valid email is required'],
+    ['email is malformed', { email: 'not-an-email' }, 'A valid email is required'],
+    ['password is missing', { password: undefined }, 'Password must be at least 8 characters'],
+    ['password is too short', { password: 'short7!' }, 'Password must be at least 8 characters'],
+  ])('returns 400 when %s', async (_case, override, message) => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ ...validUser, ...override });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ message });
+    expect(await prisma.user.count()).toBe(0);
+  });
 });
