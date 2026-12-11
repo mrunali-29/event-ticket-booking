@@ -42,4 +42,39 @@ describe('POST /api/events', () => {
     expect(response.body).toEqual({ message: 'An event with code EVT-001 already exists' });
     expect(await prisma.event.count()).toBe(1);
   });
+
+  it.each([
+    ['eventCode is missing', { eventCode: undefined }, 'eventCode is required'],
+    ['eventCode is blank', { eventCode: '  ' }, 'eventCode is required'],
+    ['name is missing', { name: undefined }, 'name is required'],
+    ['venue is blank', { venue: '' }, 'venue is required'],
+    ['category is not allowed', { category: 'MOVIE' }, 'category must be one of CONCERT, CONFERENCE, SPORTS, THEATRE'],
+    ['category is missing', { category: undefined }, 'category must be one of CONCERT, CONFERENCE, SPORTS, THEATRE'],
+    ['dateTime is not a date', { dateTime: 'next friday' }, 'dateTime must be a valid ISO 8601 date'],
+    ['dateTime is missing', { dateTime: undefined }, 'dateTime must be a valid ISO 8601 date'],
+    ['ticketPrice is negative', { ticketPrice: -1 }, 'ticketPrice must be a non-negative integer (paise/cents)'],
+    ['ticketPrice is a decimal', { ticketPrice: 99.5 }, 'ticketPrice must be a non-negative integer (paise/cents)'],
+    ['ticketPrice is a string', { ticketPrice: '100' }, 'ticketPrice must be a non-negative integer (paise/cents)'],
+    ['seatsAvailable is negative', { seatsAvailable: -5 }, 'seatsAvailable must be a non-negative integer'],
+    ['seatsAvailable is missing', { seatsAvailable: undefined }, 'seatsAvailable must be a non-negative integer'],
+  ])('returns 400 when %s', async (_case, override, message) => {
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', adminToken)
+      .send(eventInput(override));
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ message });
+    expect(await prisma.event.count()).toBe(0);
+  });
+
+  it('trims text fields and accepts a free event with no seats left', async () => {
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', adminToken)
+      .send(eventInput({ eventCode: ' EVT-9 ', name: ' Open Mic ', ticketPrice: 0, seatsAvailable: 0 }));
+
+    expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({ eventCode: 'EVT-9', name: 'Open Mic', ticketPrice: 0, seatsAvailable: 0 });
+  });
 });
