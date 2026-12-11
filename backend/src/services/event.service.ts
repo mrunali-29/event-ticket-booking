@@ -1,5 +1,6 @@
 import { HttpError } from '../errors';
 import type { Event } from '../generated/prisma/client';
+import { FOREIGN_KEY_VIOLATION, isPrismaError } from '../lib/prismaErrors';
 import { EventData, EventSearch, eventRepository } from '../repositories/event.repository';
 
 function duplicateCode(eventCode: string): HttpError {
@@ -44,6 +45,15 @@ export const eventService = {
 
   async delete(id: string): Promise<void> {
     await findExisting(id);
-    await eventRepository.delete(id);
+    try {
+      await eventRepository.delete(id);
+    } catch (error) {
+      // The bookings foreign key is ON DELETE RESTRICT, so the database itself
+      // refuses; no separate "has bookings?" query that could race a new booking.
+      if (isPrismaError(error, FOREIGN_KEY_VIOLATION)) {
+        throw new HttpError(409, 'Cannot delete an event that has bookings');
+      }
+      throw error;
+    }
   },
 };
