@@ -3,16 +3,14 @@
 /* Dark mode is a class on <html>, set by the toggle. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* The one colour theme: change it here and the whole app follows. */
+/* The one colour theme: slate neutrals and a single teal accent. */
 @theme {
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-900: #312e81;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Teal is only for primary buttons, links and active states. */
+  --color-accent: #0f766e;
+  --color-accent-hover: #115e59;
+  --color-link: #0f766e;
 
   /* Surfaces and text, named by role so they can be swapped as a set. */
   --color-page: #f8fafc;
@@ -21,7 +19,6 @@
   --color-line: #e2e8f0;
   --color-ink: #0f172a;
   --color-muted: #5b6b82;
-  --color-accent: #4338ca;
 
   --animate-fade-in: fade-in 0.2s ease-out;
   --animate-rise: rise 0.3s ease-out;
@@ -41,13 +38,14 @@
 /* Dark mode swaps the role colours; everything built on them follows. */
 .dark {
   color-scheme: dark;
-  --color-page: #0b1020;
-  --color-surface: #151b2e;
-  --color-subtle: #1f2740;
-  --color-line: #2b3553;
-  --color-ink: #e8ecf8;
-  --color-muted: #9aa6c3;
-  --color-accent: #a5b4fc;
+  --color-page: #0f172a;
+  --color-surface: #1e293b;
+  --color-subtle: #293548;
+  --color-line: #334155;
+  --color-ink: #f1f5f9;
+  --color-muted: #94a3b8;
+  /* Lighter teal so links stay readable on dark; filled buttons keep the accent. */
+  --color-link: #2dd4bf;
 }
 
 body {
@@ -56,12 +54,12 @@ body {
 
 /* A utility, not a component class, so the button variants below can @apply it. */
 @utility btn {
-  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @layer components {
   .btn-primary {
-    @apply btn bg-linear-to-r from-brand-600 to-violet-600 text-white shadow-sm enabled:hover:shadow-md enabled:hover:brightness-110;
+    @apply btn bg-accent text-white shadow-xs enabled:hover:bg-accent-hover;
   }
   .btn-secondary {
     @apply btn border border-line bg-surface text-ink enabled:hover:bg-subtle;
@@ -70,10 +68,10 @@ body {
     @apply btn border border-red-500/30 bg-surface text-red-600 enabled:hover:bg-red-500/10 dark:text-red-400;
   }
   .input {
-    @apply block w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink shadow-sm placeholder:text-muted focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none aria-invalid:border-red-500;
+    @apply block w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink shadow-xs placeholder:text-muted focus:border-link focus:ring-2 focus:ring-link/20 focus:outline-none aria-invalid:border-red-500;
   }
   .card {
-    @apply rounded-2xl border border-line bg-surface shadow-sm;
+    @apply rounded-xl border border-line bg-surface shadow-xs;
   }
 }
 

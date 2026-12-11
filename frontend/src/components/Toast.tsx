@@ -32,7 +32,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             role={toast.kind === 'error' ? 'alert' : 'status'}
             className={`flex w-full items-start gap-3 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ${
-              toast.kind === 'error' ? 'bg-red-600' : 'bg-emerald-600'
+              toast.kind === 'error' ? 'bg-red-600' : 'bg-green-700'
             }`}
           >
             <span aria-hidden="true">{toast.kind === 'error' ? '⚠️' : '✅'}</span>

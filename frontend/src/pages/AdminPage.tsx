@@ -12,15 +12,15 @@ import { formatDateTime, formatPrice } from '../lib/format';
 
 type Action = 'edit' | 'seats' | 'delete' | null;
 
-const iconButton = 'cursor-pointer rounded-lg p-2 text-muted transition hover:bg-subtle focus-visible:outline-2 focus-visible:outline-brand-500';
+const iconButton = 'cursor-pointer rounded-lg p-2 text-muted transition hover:bg-subtle focus-visible:outline-2 focus-visible:outline-link';
 
 function AdminRow({ event }: { event: Event }) {
   const [action, setAction] = useState<Action>(null);
   const close = () => setAction(null);
   const remove = useDeleteEvent(event, close);
   const actions = [
-    { action: 'edit', label: 'Edit', icon: Pencil, hover: 'hover:text-accent' },
-    { action: 'seats', label: 'Add seats', icon: Armchair, hover: 'hover:text-emerald-600' },
+    { action: 'edit', label: 'Edit', icon: Pencil, hover: 'hover:text-ink' },
+    { action: 'seats', label: 'Add seats', icon: Armchair, hover: 'hover:text-ink' },
     { action: 'delete', label: 'Delete', icon: Trash2, hover: 'hover:text-red-600' },
   ] as const;
 
@@ -30,7 +30,7 @@ function AdminRow({ event }: { event: Event }) {
   return (
     <tr className="block border-t border-line py-3 transition hover:bg-subtle/60 md:table-row md:py-0">
       <td className={cell}>
-        <p className="font-semibold break-words">{event.name}</p>
+        <p className="font-medium break-words">{event.name}</p>
         <p className="text-xs break-words text-muted">
           {event.eventCode} · {event.venue}
         </p>
@@ -76,10 +76,10 @@ export function AdminPage() {
   const [adding, setAdding] = useState(false);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Manage events</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Manage events</h1>
           <p className="text-sm text-muted">Upcoming events only.</p>
         </div>
         <button type="button" className="btn-primary" onClick={() => setAdding(true)}>

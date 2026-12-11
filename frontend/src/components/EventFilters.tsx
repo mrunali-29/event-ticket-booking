@@ -32,7 +32,7 @@ export function EventFilters({ filters, onChange }: { filters: Filters; onChange
             <SlidersHorizontal className="size-4" aria-hidden="true" />
             More filters
             {advancedCount > 0 && (
-              <span className="rounded-full bg-brand-600 px-1.5 text-xs text-white">{advancedCount}</span>
+              <span className="rounded-full bg-accent px-1.5 text-xs text-white">{advancedCount}</span>
             )}
             <ChevronDown className={`size-4 transition ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>

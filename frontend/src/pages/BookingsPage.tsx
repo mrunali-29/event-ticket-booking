@@ -14,8 +14,10 @@ function StatusBadge({ confirmed }: { confirmed: boolean }) {
   const Icon = confirmed ? CircleCheck : CircleX;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
-        confirmed ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-slate-500/15 text-slate-600 dark:text-slate-300'
+      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${
+        confirmed
+          ? 'bg-green-100 text-green-800 dark:bg-green-400/15 dark:text-green-300'
+          : 'bg-subtle text-muted'
       }`}
     >
       <Icon className="size-3.5" aria-hidden="true" />
@@ -30,23 +32,23 @@ function BookingTicket({ booking }: { booking: Booking }) {
   const cancel = useCancelBooking(booking, () => setConfirming(false));
   const { event, tickets, status } = booking;
   const confirmed = status === 'CONFIRMED';
-  const { icon: Icon, gradient } = CATEGORY_STYLES[event.category];
+  const { icon: Icon } = CATEGORY_STYLES[event.category];
 
   return (
     <>
       <Ticket
         wide
         aria-labelledby={titleId}
-        className="animate-rise transition hover:shadow-lg"
+        className="animate-rise transition-shadow hover:shadow-md"
         stub={
           <div className="flex h-full flex-wrap items-center justify-between gap-3 p-5 sm:flex-col sm:justify-center sm:text-center">
             <div>
               <p className="text-xs tracking-wide text-muted uppercase">Booking ID</p>
-              <p className="font-mono text-sm font-bold">{bookingCode(booking.id)}</p>
+              <p className="font-mono text-sm font-semibold">{bookingCode(booking.id)}</p>
             </div>
             <div>
               <p className="text-xs text-muted">{ticketCount(tickets)}</p>
-              <p className="text-xl font-extrabold text-accent">{formatPrice(booking.totalPrice)}</p>
+              <p className="text-lg font-semibold">{formatPrice(booking.totalPrice)}</p>
             </div>
             {canCancel(booking) && (
               <button type="button" className="btn-danger" onClick={() => setConfirming(true)}>
@@ -57,20 +59,19 @@ function BookingTicket({ booking }: { booking: Booking }) {
         }
       >
         <div className="flex h-full">
-          {/* The coloured edge; greyed out once cancelled. */}
-          <div className={`flex w-16 shrink-0 items-center justify-center bg-linear-to-b text-white sm:w-24 ${confirmed ? gradient : 'from-slate-400 to-slate-500'}`}>
-            <Icon className="size-8 sm:size-10" aria-hidden="true" />
+          <div className="flex w-16 shrink-0 items-center justify-center border-r border-line bg-subtle text-muted sm:w-20">
+            <Icon className="size-6" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1 space-y-2 p-5">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge confirmed={confirmed} />
               {hasStarted(event) && (
-                <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                <span className="rounded-md bg-subtle px-2 py-0.5 text-xs font-medium text-muted">
                   Event started
                 </span>
               )}
             </div>
-            <h2 id={titleId} className={`text-lg font-bold break-words ${confirmed ? '' : 'text-muted line-through'}`}>
+            <h2 id={titleId} className={`font-semibold break-words ${confirmed ? '' : 'text-muted line-through'}`}>
               {event.name}
             </h2>
             <p className="flex items-start gap-2 text-sm text-muted">
@@ -103,10 +104,10 @@ export function BookingsPage() {
   const bookings = useMyBookings();
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-8">
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight">My bookings</h1>
-        <p className="text-sm text-muted">Your tickets, newest first.</p>
+        <h1 className="text-3xl font-semibold tracking-tight">My bookings</h1>
+        <p className="mt-1 text-sm text-muted">Newest first</p>
       </div>
       {bookings.isPending ? (
         <Skeleton label="Loading your bookings…" />
@@ -114,7 +115,7 @@ export function BookingsPage() {
         <ErrorState message={bookings.error.message} onRetry={() => void bookings.refetch()} />
       ) : bookings.data.length === 0 ? (
         <EmptyState title="No bookings yet">
-          <p className="mb-4">Find something you love and your tickets will appear here.</p>
+          <p className="mb-4">Your tickets will appear here.</p>
           <Link to="/" className="btn-primary">
             <TicketIcon className="size-4" aria-hidden="true" />
             Browse events

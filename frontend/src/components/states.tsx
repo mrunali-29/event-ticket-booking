@@ -39,10 +39,10 @@ export function Skeleton({ label, layout = 'list' }: { label: string; layout?: '
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="card animate-rise border-dashed px-6 py-14 text-center">
-      <div aria-hidden="true" className="mx-auto mb-4 flex size-20 items-center justify-center rounded-full bg-linear-to-br from-brand-500/20 to-fuchsia-500/20">
-        <CalendarSearch className="size-9 text-accent" />
+      <div aria-hidden="true" className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-subtle">
+        <CalendarSearch className="size-6 text-muted" />
       </div>
-      <p className="text-lg font-bold">{title}</p>
+      <p className="font-semibold">{title}</p>
       {children && <div className="mt-3 text-sm text-muted">{children}</div>}
     </div>
   );

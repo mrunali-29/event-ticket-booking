@@ -10,13 +10,13 @@ import { Ticket } from './Ticket';
 
 /** The success screen: the booking, drawn as the ticket you now hold. */
 function Confirmation({ event, booking, onClose }: { event: Event; booking: Pick<Booking, 'id' | 'tickets' | 'totalPrice'>; onClose: () => void }) {
-  const { gradient, icon: Icon } = CATEGORY_STYLES[event.category];
+  const { icon: Icon } = CATEGORY_STYLES[event.category];
 
   return (
     <div className="animate-rise space-y-5 text-center">
       <div>
-        <CircleCheck className="mx-auto size-14 text-emerald-500" aria-hidden="true" />
-        <p className="mt-2 text-muted">You're going! Here's your ticket.</p>
+        <CircleCheck className="mx-auto size-10 text-green-600" aria-hidden="true" />
+        <p className="mt-2 text-sm text-muted">Your tickets are booked.</p>
       </div>
       <Ticket
         notch="bg-surface"
@@ -25,21 +25,21 @@ function Confirmation({ event, booking, onClose }: { event: Event; booking: Pick
           <div className="flex items-center justify-between px-6 py-4">
             <div>
               <p className="text-xs text-muted uppercase">Booking ID</p>
-              <p className="font-mono font-bold">{bookingCode(booking.id)}</p>
+              <p className="font-mono font-semibold">{bookingCode(booking.id)}</p>
             </div>
             <div className="text-right">
               <p className="text-xs text-muted uppercase">{ticketCount(booking.tickets)}</p>
-              <p className="text-xl font-extrabold text-accent">{formatPrice(booking.totalPrice)}</p>
+              <p className="text-lg font-semibold">{formatPrice(booking.totalPrice)}</p>
             </div>
           </div>
         }
       >
-        <div className={`flex items-center gap-4 bg-linear-to-br px-6 py-5 text-white ${gradient}`}>
-          <Icon className="size-10 shrink-0 opacity-80" aria-hidden="true" />
+        <div className="flex items-start gap-4 bg-subtle px-6 py-5">
+          <Icon className="mt-1 size-6 shrink-0 text-muted" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="text-lg font-bold break-words">{event.name}</p>
-            <p className="text-sm break-words text-white/85">{event.venue}</p>
-            <p className="text-sm text-white/85">{formatDateTime(event.dateTime)}</p>
+            <p className="font-semibold break-words">{event.name}</p>
+            <p className="text-sm break-words text-muted">{event.venue}</p>
+            <p className="text-sm text-muted">{formatDateTime(event.dateTime)}</p>
           </div>
         </div>
       </Ticket>
@@ -78,7 +78,7 @@ export function BookDialog({ event, onClose }: { event: Event; onClose: () => vo
     );
   }
 
-  const stepper = 'btn-secondary size-12 rounded-full p-0';
+  const stepper = 'btn-secondary size-11 p-0';
 
   return (
     <Modal title={`Book ${event.name}`} onClose={onClose}>
@@ -95,7 +95,7 @@ export function BookDialog({ event, onClose }: { event: Event; onClose: () => vo
               <Minus className="size-5" aria-hidden="true" />
             </button>
             <input id={inputId} type="number" min="1" max={max} inputMode="numeric"
-              className="input w-24 py-2 text-center text-2xl font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+              className="input w-24 py-2 text-center text-xl font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
               value={value} onChange={(e) => setValue(e.target.value)} />
             <button type="button" className={stepper} aria-label="More tickets" disabled={tickets >= max} onClick={() => step(1)}>
               <Plus className="size-5" aria-hidden="true" />
@@ -109,20 +109,20 @@ export function BookDialog({ event, onClose }: { event: Event; onClose: () => vo
             </p>
           )}
         </div>
-        <div className="rounded-2xl bg-subtle px-4 py-4 text-center">
+        <div className="rounded-lg bg-subtle px-4 py-4 text-center">
           <p className="text-xs font-semibold tracking-wide text-muted uppercase">Total</p>
           <p data-testid="booking-total" aria-live="polite" className="mt-1 text-lg">
             {valid ? (
               <>
                 {tickets} × {formatPrice(event.ticketPrice)} ={' '}
-                <strong className="text-2xl text-accent">{formatPrice(event.ticketPrice * tickets)}</strong>
+                <strong className="text-xl font-semibold">{formatPrice(event.ticketPrice * tickets)}</strong>
               </>
             ) : (
               '—'
             )}
           </p>
         </div>
-        <button type="submit" className="btn-primary w-full py-3 text-base" disabled={!valid || book.isPending}>
+        <button type="submit" className="btn-primary w-full py-2.5" disabled={!valid || book.isPending}>
           {book.isPending ? 'Booking…' : 'Confirm booking'}
         </button>
       </form>

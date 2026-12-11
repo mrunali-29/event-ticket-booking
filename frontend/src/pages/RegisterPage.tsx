@@ -43,19 +43,19 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthCard title="Create your account" subtitle="Book concerts, conferences, sports and theatre.">
+    <AuthCard title="Create your account">
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         <FormError message={submit.error?.message} />
         <Field label="Name" autoComplete="name" {...bind('name')} />
         <Field label="Email" type="email" autoComplete="email" {...bind('email')} />
         <Field label="Password" type="password" autoComplete="new-password" {...bind('password')} />
-        <button type="submit" className="btn-primary w-full py-3" disabled={submit.isPending}>
+        <button type="submit" className="btn-primary w-full py-2.5" disabled={submit.isPending}>
           {submit.isPending ? 'Creating account…' : 'Create account'}
         </button>
       </form>
-      <p className="mt-4 text-center text-sm text-muted">
+      <p className="mt-6 text-center text-sm text-muted">
         Already have an account?{' '}
-        <Link to="/login" state={location.state} className="font-semibold text-accent hover:underline">
+        <Link to="/login" state={location.state} className="font-medium text-link hover:underline">
           Log in
         </Link>
       </p>
