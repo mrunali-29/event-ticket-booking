@@ -105,4 +105,14 @@ describe('POST /api/events/:id/book', () => {
     expect(response.body).toEqual({ message: 'This event has already started' });
     expect(await prisma.booking.count()).toBe(0);
   });
+
+  it.each([
+    ['an id that does not exist', '6f1c1a52-0000-4000-8000-000000000000'],
+    ['an id that is not a uuid', 'not-a-real-id'],
+  ])('returns 404 for %s', async (_case, id) => {
+    const response = await book({ tickets: 1 }, id);
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ message: 'Event not found' });
+  });
 });
