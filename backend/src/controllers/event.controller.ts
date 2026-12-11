@@ -1,9 +1,14 @@
 import { Request, Response } from 'express';
 import { eventService } from '../services/event.service';
-import { parseEventInput } from '../validation/event.validation';
+import { parseEventInput, parseEventSearch } from '../validation/event.validation';
 
 export async function listEvents(_req: Request, res: Response): Promise<void> {
   res.status(200).json(await eventService.listUpcoming());
+}
+
+export async function searchEvents(req: Request, res: Response): Promise<void> {
+  const filters = parseEventSearch(req.query as Record<string, unknown>);
+  res.status(200).json(await eventService.search(filters));
 }
 
 export async function createEvent(req: Request, res: Response): Promise<void> {

@@ -1,6 +1,6 @@
 import { HttpError } from '../errors';
 import { EventCategory } from '../generated/prisma/enums';
-import type { EventData } from '../repositories/event.repository';
+import type { EventData, EventSearch } from '../repositories/event.repository';
 
 const CATEGORIES = Object.values(EventCategory);
 // Date with optional time, e.g. 2027-01-31 or 2027-01-31T19:30:00.000Z. Rejects
@@ -59,5 +59,48 @@ export function parseEventInput(body: unknown): EventData {
     dateTime: date,
     ticketPrice: nonNegativeInteger(ticketPrice, 'ticketPrice must be a non-negative integer (paise/cents)'),
     seatsAvailable: nonNegativeInteger(seatsAvailable, 'seatsAvailable must be a non-negative integer'),
+  };
+}
+
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+const END_OF_DAY_MS = 24 * 60 * 60 * 1000 - 1;
+
+/** Optional text filter: trimmed, or undefined when absent or blank. */
+function optionalText(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined;
+}
+
+function optionalDate(value: unknown, field: string, endOfDay = false): Date | undefined {
+  if (value === undefined) return undefined;
+  const date = parseIsoDate(value);
+  if (!date) throw new HttpError(400, `${field} must be a valid ISO 8601 date`);
+  // "to=2027-01-31" means up to the end of that day, not its first millisecond.
+  return endOfDay && DATE_ONLY.test(value as string) ? new Date(date.getTime() + END_OF_DAY_MS) : date;
+}
+
+function optionalPrice(value: unknown, field: string): number | undefined {
+  if (value === undefined) return undefined;
+  const price = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : NaN;
+  if (!Number.isSafeInteger(price)) {
+    throw new HttpError(400, `${field} must be a non-negative integer (paise/cents)`);
+  }
+  return price;
+}
+
+/** Validates the search query string; throws HttpError(400) on the first problem. */
+export function parseEventSearch(query: Record<string, unknown>): EventSearch {
+  const category = optionalText(query.category)?.toUpperCase();
+  if (category !== undefined && !isCategory(category)) {
+    throw new HttpError(400, `category must be one of ${CATEGORIES.join(', ')}`);
+  }
+
+  return {
+    name: optionalText(query.name),
+    venue: optionalText(query.venue),
+    category,
+    from: optionalDate(query.from, 'from'),
+    to: optionalDate(query.to, 'to', true),
+    minPrice: optionalPrice(query.minPrice, 'minPrice'),
+    maxPrice: optionalPrice(query.maxPrice, 'maxPrice'),
   };
 }

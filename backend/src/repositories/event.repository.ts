@@ -1,7 +1,18 @@
 import { prisma } from '../lib/prisma';
-import type { Event } from '../generated/prisma/client';
+import type { Event, EventCategory } from '../generated/prisma/client';
 
 export type EventData = Omit<Event, 'id' | 'createdAt'>;
+
+/** Optional filters; every one given must match. Dates and prices are inclusive. */
+export interface EventSearch {
+  name?: string;
+  venue?: string;
+  category?: EventCategory;
+  from?: Date;
+  to?: Date;
+  minPrice?: number;
+  maxPrice?: number;
+}
 
 export const eventRepository = {
   create(data: EventData): Promise<Event> {
@@ -11,6 +22,25 @@ export const eventRepository = {
   /** Events after `now`, soonest first. */
   findUpcoming(now: Date): Promise<Event[]> {
     return prisma.event.findMany({ where: { dateTime: { gt: now } }, orderBy: { dateTime: 'asc' } });
+  },
+
+  /** Events after `now` that match every given filter, soonest first. */
+  search(now: Date, filters: EventSearch): Promise<Event[]> {
+    const { name, venue, category, from, to, minPrice, maxPrice } = filters;
+    return prisma.event.findMany({
+      where: {
+        AND: [
+          { dateTime: { gt: now } },
+          from ? { dateTime: { gte: from } } : {},
+          to ? { dateTime: { lte: to } } : {},
+        ],
+        name: name ? { contains: name, mode: 'insensitive' } : undefined,
+        venue: venue ? { contains: venue, mode: 'insensitive' } : undefined,
+        category,
+        ticketPrice: { gte: minPrice, lte: maxPrice },
+      },
+      orderBy: { dateTime: 'asc' },
+    });
   },
 
   findById(id: string): Promise<Event | null> {
