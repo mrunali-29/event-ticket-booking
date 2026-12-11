@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { HttpError } from '../errors';
 import type { User } from '../generated/prisma/client';
 import { userRepository } from '../repositories/user.repository';
 
@@ -19,6 +20,10 @@ export function toPublicUser({ passwordHash: _hash, ...user }: User): PublicUser
 
 export const authService = {
   async register({ name, email, password }: RegisterInput): Promise<PublicUser> {
+    if (await userRepository.findByEmail(email)) {
+      throw new HttpError(409, 'Email is already registered');
+    }
+
     const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const user = await userRepository.create({ name, email, passwordHash });
     return toPublicUser(user);
