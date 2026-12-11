@@ -5,6 +5,9 @@ node_modules/
 dist/
 build/
 
+# Generated Prisma client (rebuilt by `prisma generate` / npm install)
+backend/src/generated/
+
 # Test coverage
 coverage/
 
