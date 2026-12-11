@@ -1,5 +1,6 @@
 import { HttpError } from '../errors';
 import type { Booking } from '../generated/prisma/client';
+import { MAX_INT } from '../validation/booking.validation';
 import { bookingRepository } from '../repositories/booking.repository';
 import { eventService } from './event.service';
 
@@ -12,8 +13,12 @@ export const bookingService = {
     if (event.seatsAvailable < tickets) {
       throw new HttpError(409, 'Not enough seats available');
     }
+    const totalPrice = event.ticketPrice * tickets;
+    if (totalPrice > MAX_INT) {
+      throw new HttpError(400, 'Booking total is too large; book fewer tickets');
+    }
     return bookingRepository.createWithSeats(
-      { userId, eventId, tickets, totalPrice: event.ticketPrice * tickets },
+      { userId, eventId, tickets, totalPrice },
       event.seatsAvailable - tickets,
     );
   },
