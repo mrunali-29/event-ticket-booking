@@ -37,9 +37,9 @@ export function EventCard({ event }: { event: Event }) {
         <CategoryBadge category={event.category} />
         <span className="text-lg font-bold text-brand-700">{formatPrice(event.ticketPrice)}</span>
       </div>
-      <h2 id={titleId} className="mt-3 text-lg font-semibold break-words">
+      <h3 id={titleId} className="mt-3 text-lg font-semibold break-words">
         {event.name}
-      </h2>
+      </h3>
       <p className="mt-1 text-sm break-words text-slate-600">
         <span aria-hidden="true">📍 </span>
         {event.venue}

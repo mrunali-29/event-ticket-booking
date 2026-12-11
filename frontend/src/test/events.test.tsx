@@ -55,7 +55,7 @@ describe('search and filters', () => {
     const { user } = open();
     await screen.findByRole('article', { name: 'Arijit Live' });
 
-    await user.type(screen.getByLabelText('Name'), 'summit');
+    await user.type(screen.getByLabelText('Search events'), 'summit');
     await user.type(screen.getByLabelText('Venue'), 'pune');
     await user.selectOptions(screen.getByLabelText('Category'), 'CONFERENCE');
 
@@ -104,11 +104,11 @@ describe('search and filters', () => {
     const { user } = open();
     await screen.findByRole('article', { name: 'Arijit Live' });
 
-    await user.type(screen.getByLabelText('Name'), 'zzz');
+    await user.type(screen.getByLabelText('Search events'), 'zzz');
     const empty = (await screen.findByText('No events match your filters')).parentElement!;
     await user.click(within(empty).getByRole('button', { name: 'Clear filters' }));
 
     expect(await screen.findByRole('article', { name: 'Arijit Live' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Name')).toHaveValue('');
+    expect(screen.getByLabelText('Search events')).toHaveValue('');
   });
 });

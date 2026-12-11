@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useEvents } from '../api/events';
 import { EventCard } from '../components/EventCard';
 import { EventFilters } from '../components/EventFilters';
+import { Hero } from '../components/Hero';
 import { EmptyState, ErrorState, Spinner } from '../components/states';
 import { NO_FILTERS, filterError, toSearchQuery } from '../lib/eventFilters';
 import { useDebounced } from '../lib/useDebounced';
@@ -14,10 +15,8 @@ export function EventsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Upcoming events</h1>
-        <p className="text-sm text-slate-500">Find something to look forward to.</p>
-      </div>
+      <Hero search={filters.name} onSearch={(name) => setFilters({ ...filters, name })} />
+      <h2 className="text-2xl font-bold">Upcoming events</h2>
       <EventFilters filters={filters} onChange={setFilters} />
 
       {events.isPending ? (
