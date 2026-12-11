@@ -54,4 +54,21 @@ describe('PUT /api/events/:id', () => {
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({ id: eventId, eventCode: 'EVT-001', name: 'Rock Night (rescheduled)' });
   });
+
+  it("returns 409 when changing to another event's eventCode", async () => {
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', adminToken)
+      .send(eventInput({ eventCode: 'EVT-002' }));
+
+    const response = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', adminToken)
+      .send(eventInput({ eventCode: 'EVT-002' }));
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ message: 'An event with code EVT-002 already exists' });
+    const unchanged = await prisma.event.findUniqueOrThrow({ where: { id: eventId } });
+    expect(unchanged.eventCode).toBe('EVT-001');
+  });
 });
