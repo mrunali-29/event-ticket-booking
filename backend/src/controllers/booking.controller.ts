@@ -7,3 +7,7 @@ export async function bookEvent(req: Request<{ id: string }>, res: Response): Pr
   const booking = await bookingService.book(currentAuth(res).userId, req.params.id, parseTickets(req.body));
   res.status(201).json(booking);
 }
+
+export async function myBookings(_req: Request, res: Response): Promise<void> {
+  res.status(200).json(await bookingService.listForUser(currentAuth(res).userId));
+}

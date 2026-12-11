@@ -1,6 +1,8 @@
 import { HttpError } from '../errors';
 import { prisma } from '../lib/prisma';
-import type { Booking } from '../generated/prisma/client';
+import type { Booking, Event } from '../generated/prisma/client';
+
+export type BookingWithEvent = Booking & { event: Event };
 import { MAX_INT } from '../lib/limits';
 
 export interface BookingRequest {
@@ -36,6 +38,15 @@ export const bookingRepository = {
         throw new HttpError(400, 'Booking total is too large; book fewer tickets');
       }
       return tx.booking.create({ data: { userId, eventId, tickets, totalPrice } });
+    });
+  },
+
+  /** The user's bookings with their events, newest first. */
+  findByUser(userId: string): Promise<BookingWithEvent[]> {
+    return prisma.booking.findMany({
+      where: { userId },
+      include: { event: true },
+      orderBy: { bookedAt: 'desc' },
     });
   },
 };

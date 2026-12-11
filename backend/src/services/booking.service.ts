@@ -1,6 +1,6 @@
 import { HttpError } from '../errors';
 import type { Booking, Event } from '../generated/prisma/client';
-import { bookingRepository } from '../repositories/booking.repository';
+import { BookingWithEvent, bookingRepository } from '../repositories/booking.repository';
 import { eventService } from './event.service';
 
 function assertNotStarted(event: Event, now: Date): void {
@@ -10,6 +10,10 @@ function assertNotStarted(event: Event, now: Date): void {
 }
 
 export const bookingService = {
+  listForUser(userId: string): Promise<BookingWithEvent[]> {
+    return bookingRepository.findByUser(userId);
+  },
+
   async book(userId: string, eventId: string, tickets: number): Promise<Booking> {
     const now = new Date();
     assertNotStarted(await eventService.get(eventId), now);
