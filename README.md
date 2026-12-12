@@ -1,5 +1,7 @@
 # Event Ticket Booking System
 
+[![CI](https://github.com/mrunali-29/event-ticket-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/mrunali-29/event-ticket-booking/actions/workflows/ci.yml)
+
 A TDD kata: an event ticket booking system built test-first.
 
 - **Backend:** Node.js + TypeScript + Express, PostgreSQL (Prisma), Jest + Supertest
