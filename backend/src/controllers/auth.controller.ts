@@ -10,7 +10,8 @@ export async function register(req: Request, res: Response): Promise<void> {
 }
 
 export async function login(req: Request, res: Response): Promise<void> {
-  const { email, password } = req.body;
+  // No body at all leaves req.body undefined; the service then answers 401.
+  const { email, password } = req.body ?? {};
   const result = await authService.login({ email, password });
   res.status(200).json(result);
 }
