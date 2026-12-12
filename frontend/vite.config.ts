@@ -10,5 +10,11 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    // `npm run test:coverage` measures all our source, tested or not.
+    coverage: {
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/test/**', 'src/**/*.d.ts'],
+      reporter: ['text', 'html'],
+    },
   },
 });
