@@ -133,7 +133,7 @@ All screenshots are in [docs/screenshots/](docs/screenshots/), taken with the de
 | **Event details** ![Details of a conference](docs/screenshots/04-event-details.png) | **Booking confirmed** ![Booking confirmation](docs/screenshots/05-booking-confirmed.png) |
 | **My bookings** ![List of bookings](docs/screenshots/06-my-bookings.png) | **Manage events (admin)** ![Admin table of events](docs/screenshots/07-admin.png) |
 | **Guest editor (admin)** ![Editing an event's guests](docs/screenshots/08-admin-guests.png) | **Dark mode** ![Events page in dark mode](docs/screenshots/09-dark-mode.png) |
-| **Log in** ![Log in page](docs/screenshots/01-login.png) | |
+| **Log in** ![Log in page](docs/screenshots/01-login.png) | **On a phone**<br><img src="docs/screenshots/10-mobile.png" alt="Events page on a phone" width="240"> |
 
 ## Test report
 
