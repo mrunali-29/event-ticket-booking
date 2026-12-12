@@ -2,27 +2,114 @@
 
 [![CI](https://github.com/mrunali-29/event-ticket-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/mrunali-29/event-ticket-booking/actions/workflows/ci.yml)
 
-A TDD kata: an event ticket booking system built test-first.
+## Project overview
 
-- **Backend:** Node.js + TypeScript + Express, PostgreSQL (Prisma), Jest + Supertest
-- **Frontend:** React + Vite + Tailwind
+A web app for booking event tickets, built test-first as a TDD kata. Visitors create an account, browse and search upcoming events (concerts, conferences, sports and theatre), book tickets and cancel their bookings. An admin manages the events and their seats. Booking is safe under load: two people can never get the same last seat.
 
-## Setup
+## Features
 
-Needs Node.js and PostgreSQL.
+**For users**
 
-**Backend** (http://localhost:4000), in one terminal:
+- Register and log in (JWT); the session ends after one hour.
+- Browse upcoming events, with a featured event, a "Selling fast" row and category tiles.
+- Search by name, venue, category, date range and price range.
+- Open an event to see its details, and book one or more tickets with a live total.
+- See your bookings and cancel them before the event starts.
+- Light and dark mode, on desktop and phone.
+
+**For admins**
+
+- Add, edit and delete events, and add seats.
+- An event that has bookings cannot be deleted.
+
+**API**
+
+| Method and path | Who | Does |
+| --- | --- | --- |
+| `GET /api/health` | anyone | Health check |
+| `POST /api/auth/register` | anyone | Create a `USER` account |
+| `POST /api/auth/login` | anyone | Return a token |
+| `GET /api/auth/me` | logged in | The current user |
+| `GET /api/events` | logged in | Upcoming events |
+| `GET /api/events/search` | logged in | Upcoming events matching the filters |
+| `POST /api/events` | admin | Create an event |
+| `PUT /api/events/:id` | admin | Update an event |
+| `DELETE /api/events/:id` | admin | Delete an event without bookings |
+| `POST /api/events/:id/add-seats` | admin | Add seats |
+| `POST /api/events/:id/book` | logged in | Book tickets |
+| `GET /api/bookings/me` | logged in | Your bookings |
+| `POST /api/bookings/:id/cancel` | booking owner | Cancel a booking |
+
+### Extra: event guests (lineup)
+
+This goes beyond the spec.
+
+Each event can list who is appearing: headliners, speakers, athletes or cast.
+
+- A guest has a **name** and a **role** (both required, e.g. "Headliner", "Keynote speaker", "Lead actor", "Team captain"). An event has **0 to 10** guests, and deleting the event deletes them.
+- Admins send `guests: [{ "name": "...", "role": "..." }]` in `POST /api/events` or `PUT /api/events/:id`. **The list replaces the old one**, and its order is the lineup order. Leaving `guests` out of a PUT keeps the current lineup; `[]` clears it. Users can't change guests (403).
+- `GET /api/events`, search and the other event responses include each event's `guests` in order.
+- In the app, event cards show who is featuring, clicking an event opens a details page with the full lineup (titled Artists, Speakers, Athletes or Cast), and the admin form can add, remove and reorder guests.
+- The demo events are seeded with made-up names.
+
+## Tech stack
+
+| Part | Tools |
+| --- | --- |
+| Backend | Node.js, TypeScript, Express 5, Prisma 7, PostgreSQL |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query |
+| Tests | Jest and Supertest (backend); Vitest and React Testing Library (frontend) |
+| CI | GitHub Actions: type check, build and tests on every push |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["React app<br/>localhost:5180"] -->|"JSON over HTTP<br/>with a JWT"| routes
+    subgraph api["Express API on localhost:4000"]
+        direction LR
+        routes[Routes] --> controllers[Controllers] --> services[Services] --> repositories[Repositories]
+    end
+    repositories -->|Prisma| db[("PostgreSQL")]
+```
+
+Each request passes down through four layers in `backend/src/`:
+
+- **Routes** map a URL to a controller and apply the login and role checks (`middleware/`).
+- **Controllers** read the request, validate it (`validation/`) and send the response.
+- **Services** hold the business rules, such as "no booking after the event starts".
+- **Repositories** are the only layer of the request path that talks to the database.
+
+Errors thrown anywhere reach one error handler, which answers with `{ "message": "..." }`.
+
+## Local setup
+
+You need Node.js (tested with 24) and PostgreSQL (tested with 17). The commands are for PowerShell.
+
+**1. Create two databases**, in `psql` or pgAdmin. The second one is only for tests, which empty it.
+
+```sql
+CREATE DATABASE event_booking_dev;
+CREATE DATABASE event_booking_test;
+```
+
+**2. Start the backend** (http://localhost:4000):
 
 ```powershell
 cd backend
 npm install
-copy .env.example .env      # first time only; then put your PostgreSQL password in .env
-npx prisma migrate deploy
-npm run db:seed             # admin from ADMIN_* in .env, plus 10 demo events with guests (safe to re-run)
+copy .env.example .env      # first time only
+```
+
+Edit `backend/.env`: put your PostgreSQL password into both database URLs and set `JWT_SECRET` to a long random string. Keep `PORT=4000`. Then:
+
+```powershell
+npx prisma migrate deploy   # create the tables
+npm run db:seed             # the admin, plus 10 demo events with guests (safe to re-run)
 npm run dev
 ```
 
-**Frontend** (http://localhost:5180), in a second terminal:
+**3. Start the frontend** (http://localhost:5180), in a second terminal:
 
 ```powershell
 cd frontend
@@ -32,19 +119,25 @@ npm run dev
 
 Port 5180 must be free: the backend only accepts browser requests from `FRONTEND_ORIGIN` (default `http://localhost:5180`).
 
+**4. Log in.** Register a new account to use the app as a user. To use the admin screens, log in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from your `backend/.env`.
+
 Tests: `npm test` in either folder.
 
-## Extra features (beyond the spec)
+## Screenshots
 
-### Event guests (lineup)
+All screenshots are in [docs/screenshots/](docs/screenshots/), taken with the demo data.
 
-Each event can list who is appearing: headliners, speakers, athletes or cast.
+| | |
+| --- | --- |
+| **Events** ![Events page with a featured event](docs/screenshots/02-events.png) | **Event cards** ![Grid of event cards](docs/screenshots/03-event-cards.png) |
+| **Event details** ![Details of a conference](docs/screenshots/04-event-details.png) | **Booking confirmed** ![Booking confirmation](docs/screenshots/05-booking-confirmed.png) |
+| **My bookings** ![List of bookings](docs/screenshots/06-my-bookings.png) | **Manage events (admin)** ![Admin table of events](docs/screenshots/07-admin.png) |
+| **Guest editor (admin)** ![Editing an event's guests](docs/screenshots/08-admin-guests.png) | **Dark mode** ![Events page in dark mode](docs/screenshots/09-dark-mode.png) |
+| **Log in** ![Log in page](docs/screenshots/01-login.png) | |
 
-- A guest has a **name** and a **role** (both required, e.g. "Headliner", "Keynote speaker", "Lead actor", "Team captain"). An event has **0 to 10** guests, and deleting the event deletes them.
-- Admins send `guests: [{ "name": "...", "role": "..." }]` in `POST /api/events` or `PUT /api/events/:id`. **The list replaces the old one**, and its order is the lineup order. Leaving `guests` out of a PUT keeps the current lineup; `[]` clears it. Users can't change guests (403).
-- `GET /api/events`, search and the other event responses include each event's `guests` in order.
-- In the app, event cards show who is featuring, clicking an event opens a details page with the full lineup (titled Artists, Speakers, Athletes or Cast), and the admin form can add, remove and reorder guests.
-- The demo events are seeded with made-up names.
+## Test report
+
+286 tests pass (160 backend, 126 frontend), with over 95% line coverage in both apps. See [docs/test-report.md](docs/test-report.md).
 
 ## Assumptions & Decisions
 
@@ -124,8 +217,4 @@ I chose this over `SELECT ... FOR UPDATE` in a transaction because it is one sta
 
 ## My AI Usage
 
-_To be completed._
-
-## Test Report
-
-_To be completed._
+TODO: written by me
