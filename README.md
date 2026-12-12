@@ -14,7 +14,7 @@ A web app for booking event tickets, built test-first as a TDD kata. Visitors cr
 - Browse upcoming events, with a featured event, a "Selling fast" row and category tiles.
 - Search by name, venue, category, date range and price range.
 - Open an event to see its details, and book one or more tickets with a live total.
-- See your bookings and cancel them before the event starts.
+- See your bookings, with a count and total of the confirmed ones, and cancel them before the event starts.
 - Light and dark mode, on desktop and phone.
 
 **For admins**
@@ -137,7 +137,7 @@ All screenshots are in [docs/screenshots/](docs/screenshots/), taken with the de
 
 ## Test report
 
-286 tests pass (160 backend, 126 frontend), with over 95% line coverage in both apps. See [docs/test-report.md](docs/test-report.md).
+294 tests pass (160 backend, 134 frontend), with over 95% line coverage in both apps. See [docs/test-report.md](docs/test-report.md).
 
 ## Assumptions & Decisions
 
