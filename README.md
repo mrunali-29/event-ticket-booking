@@ -137,7 +137,7 @@ All screenshots are in [docs/screenshots/](docs/screenshots/), taken with the de
 
 ## Test report
 
-294 tests pass (160 backend, 134 frontend), with over 95% line coverage in both apps. See [docs/test-report.md](docs/test-report.md).
+297 tests pass (163 backend, 134 frontend), with over 95% line coverage in both apps. See [docs/test-report.md](docs/test-report.md).
 
 ## Assumptions & Decisions
 

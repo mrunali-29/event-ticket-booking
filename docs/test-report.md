@@ -6,15 +6,15 @@ Measured on 12 December 2026, on Windows with Node 24 and PostgreSQL 17.
 
 | App | Test files | Tests | Passed | Failed |
 | --- | --- | --- | --- | --- |
-| Backend (Jest + Supertest) | 21 | 160 | 160 | 0 |
+| Backend (Jest + Supertest) | 22 | 163 | 163 | 0 |
 | Frontend (Vitest + React Testing Library) | 17 | 134 | 134 | 0 |
-| **Total** | **38** | **294** | **294** | **0** |
+| **Total** | **39** | **297** | **297** | **0** |
 
 ## Coverage
 
 | App | Statements | Branches | Functions | Lines |
 | --- | --- | --- | --- | --- |
-| Backend | 98.03% (400/408) | 92.44% (159/172) | 100% (90/90) | 98.70% (381/386) |
+| Backend | 98.06% (405/413) | 92.13% (164/178) | 100% (90/90) | 98.72% (386/391) |
 | Frontend | 96.02% (556/579) | 94.24% (393/417) | 92.80% (232/250) | 97.13% (475/489) |
 
 **What is measured:** all source files in `src/`, whether or not a test loads them. The generated Prisma client and the test files are left out. Jest's figures also omit `backend/src/server.ts`, the few lines that start the HTTP server; the tests use the app without opening a port.
