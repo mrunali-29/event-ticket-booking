@@ -6,6 +6,7 @@ import type { Booking } from '../api/types';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EmptyState, ErrorState, Skeleton } from '../components/states';
 import { Ticket } from '../components/Ticket';
+import { bookingSummary } from '../lib/bookingSummary';
 import { CATEGORY_STYLES } from '../lib/categories';
 import { canCancel, hasStarted } from '../lib/eventStatus';
 import { bookingCode, formatDateTime, formatPrice, ticketCount } from '../lib/format';
@@ -103,12 +104,14 @@ function BookingTicket({ booking }: { booking: Booking }) {
 
 export function BookingsPage() {
   const bookings = useMyBookings();
+  const summary = bookings.data && bookingSummary(bookings.data);
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">My bookings</h1>
         <p className="mt-1 text-sm text-muted">Newest first</p>
+        {summary && <p className="mt-3 font-medium">{summary}</p>}
       </div>
       {bookings.isPending ? (
         <Skeleton label="Loading your bookings…" />
